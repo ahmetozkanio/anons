@@ -1,22 +1,18 @@
 # Anons
 
-Schedule Turkish in-store announcements over music playing in another browser tab. Anons lowers the music during each message, then brings it back up while the track keeps playing.
+[**Open in English**](https://ahmetozkanio.github.io/anons/?lang=en) · [**Türkçe aç**](https://ahmetozkanio.github.io/anons/?lang=tr) · [Türkçe kullanım](#türkçe-kullanım) · [MIT](LICENSE)
 
-[**Türkçe kullanım**](#türkçe-kullanım) · [MIT license](LICENSE) · [Open the source](index.html)
+Anons plays scheduled in-store announcements over music from another browser tab. The track keeps playing quietly under the announcement and returns to its previous level when the message ends. Everything runs from [one HTML file](index.html). No account, API key or build step is required.
 
 ## Quick start
 
-Anons is a single HTML file with a Turkish interface. It has no build step, package dependencies, API keys or account setup. Run these commands from the project directory with Python 3 installed.
+1. Open [Anons](https://ahmetozkanio.github.io/anons/?lang=en) in desktop Chrome. Start music in another tab in the same browser.
+2. Click **Connect music tab**, choose that tab and enable **Share tab audio**. Use **Preview** to check the balance before broadcasting.
+3. Create a **New campaign**. Type your message or choose **Use template**, then set the **Speech language** and voice. For a recorded announcement, select **Audio file**.
+4. Set a time window and optional dates. Click **Save**. Replace or disable the three sample campaigns before going live.
+5. Open **Broadcast settings** to set the interval, music reduction and announcement volume. Click **Start broadcast**. Keep both tabs open and your computer awake.
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
-
-1. Open [Anons on localhost](http://127.0.0.1:8000/) in desktop Chrome. Play music in a second tab in the same browser.
-2. Click **Müzik sekmesini bağla**, select the music tab in the browser picker and enable **Share tab audio**. The browser asks for permission again on each new connection.
-3. Pick a sample campaign and click **Ön dinle**. Check that the track continues quietly under the voice and returns to its previous level.
-4. Edit or disable the three sample campaigns before using the queue in a store. Save each change with **Kaydet**.
-5. Set the interval and levels in **Yayın ayarları**, then click **Yayını başlat**. Keep both tabs open and the computer awake.
+Use **TR / EN** in the header to switch the interface. Each campaign keeps its own speech language. The sun and moon button switches between light and dark themes. Anons starts with your browser language and system theme, remembers your choices and honors a shared `?lang=tr` or `?lang=en` link.
 
 ### Example rotation
 
@@ -33,7 +29,7 @@ Anons plays the first eligible campaign immediately. It checks each campaign's d
 
 ### Audio and storage
 
-- **Speech** uses Turkish voices exposed by the browser. The reading styles change speed and pitch. Voice quality and offline availability depend on your device and speech provider. Some voices process text remotely.
+- **Speech** uses Turkish or English voices exposed by the browser. The reading styles change speed and pitch. Voice quality and offline availability depend on your device and speech provider. Some voices process text remotely.
 - **Recordings** can be MP3, WAV or M4A files up to 25 MB each, subject to browser codec support.
 - **Music ducking** requires a browser that supports tab audio sharing and `suppressLocalAudioPlayback`. Web Audio controls the selected tab's audio. An 80% reduction gives a gain of 0.2 during announcements. The system volume stays under your control.
 - **Storage** uses IndexedDB in the current browser profile and site origin. Clearing site data removes saved campaigns and audio. Reloading the page ends the broadcast and disconnects the music tab.
@@ -42,15 +38,30 @@ Tab capture is experimental. Use localhost or HTTPS. If the picker does not offe
 
 ## Türkçe kullanım
 
-Anons, ayrı bir sekmede çalan müziği kampanya sırasında kısar. Anons bittiğinde müzik eski seviyesine döner.
+Anons, mağazada başka bir tarayıcı sekmesinden çalan müziğin sesini kampanya boyunca kısar. Anons bittiğinde müzik kaldığı yerden önceki ses düzeyinde devam eder.
 
-1. Proje klasöründe yukarıdaki Python komutunu çalıştırın. Masaüstü Chrome'da [uygulamayı açın](http://127.0.0.1:8000/).
-2. Müziği başka bir sekmede başlatın. **Müzik sekmesini bağla** düğmesine basın. Müzik sekmesini seçip sekme sesini paylaşın.
-3. **Yeni kampanya** ile metin yazın, **Metin oluştur** ile bir şablon kullanın veya **Ses dosyası** ile kendi kaydınızı seçin. Türkçe sesler cihazınızda yüklü olanlara ve tarayıcınıza göre değişir.
-4. Saatleri ve gerekirse tarih aralığını seçin. **Ön dinle** ile kontrol edip **Kaydet** düğmesine basın. Mağazada yayına geçmeden önce örnek kampanyaları düzenleyin veya kapatın.
-5. **Yayın ayarları** bölümünde anons aralığını, müziğin ne kadar kısılacağını ve anons sesini ayarlayın. **Yayını başlat** ile sıradaki uygun kampanya hemen çalar.
+1. Masaüstü Chrome'da [Anons'u açın](https://ahmetozkanio.github.io/anons/?lang=tr). Aynı tarayıcıda başka bir sekmede müziği başlatın.
+2. **Müzik sekmesini bağla** düğmesine basın. Müzik sekmesini seçip sekme sesini paylaşın. **Ön dinle** ile ses dengesini kontrol edin.
+3. **Yeni kampanya** ile metin girin veya **Metin oluştur** ile şablon kullanın. **Ses dili** alanından Türkçe veya İngilizce seçin. Kendi kaydınızı kullanmak için **Ses dosyası** seçeneğine geçin.
+4. Saatleri ve gerekirse tarih aralığını belirleyip **Kaydet** düğmesine basın. Yayına geçmeden önce üç örnek kampanyayı düzenleyin veya kapatın.
+5. **Yayın ayarları** bölümünde anons aralığını, müziğin ne kadar kısılacağını ve anons sesini ayarlayın. **Yayını başlat** ile ilk uygun kampanya hemen çalar.
 
-Kampanyalar ve ses dosyaları kullandığınız tarayıcıda saklanır. Site verilerini silerseniz kayıtlar da silinir. Yayın için iki sekmeyi de açık tutun. Sayfayı yenilerseniz müzik sekmesini yeniden bağlayın.
+Üstteki **TR / EN** düğmeleri arayüz dilini, güneş ve ay simgesi temayı değiştirir. İlk açılışta tarayıcı dili ve sistem teması kullanılır. Seçimleriniz bu tarayıcıda saklanır. Panel Türkçeyken İngilizce bir anons hazırlayabilirsiniz.
+
+### Yayın sırası ve ses
+
+- **Sırayla tekrarla** açıkken üç uygun kampanya 15 dakika arayla 10.00, 10.15 ve 10.30'da çalar. 10.45'te sıra ilk kampanyaya döner. Sırayı oklarla veya sürükleyerek değiştirin. **Yalnızca bir kez çal** seçeneği başarılı yayından sonra kampanyayı kapatır. Ön dinleme bu hakkı kullanmaz.
+- **Müzik seviyesi** seçilen sekmeden gelen sese göre ayarlanır. Örneğin %80 kısma, gelen ses sinyalini beşte birine indirir. Bilgisayarın ses ayarı değişmez. Sekme sesi paylaşımı desteklenmiyorsa anonsları tek başına yayınlayabilirsiniz.
+- **Seslendirme** tarayıcının sunduğu sesleri kullanır. Bazı sesler metni çevrimiçi işler. Tarayıcınızın desteklediği MP3, WAV veya M4A kayıtlarını kullanabilirsiniz. Dosya başına sınır 25 MB.
+- **Kayıtlar** tarayıcının IndexedDB alanında tutulur. Yerel sürüm ve GitHub Pages ayrı depolama alanları kullanır. Site verilerini silmek kayıtları da siler. Sayfayı yenilemek yayını ve müzik bağlantısını sonlandırır. İki sekmeyi açık, bilgisayarı uyanık tutun.
+
+## Run locally / Yerel çalıştırma
+
+Run this command in the project directory with Python 3, then open [localhost](http://127.0.0.1:8000/). Sekme sesi paylaşımı için uygulamayı localhost veya HTTPS üzerinden açın.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
 ## Contributing
 
@@ -58,4 +69,4 @@ Edit [index.html](index.html) directly. For playback changes, test a spoken mess
 
 ## License
 
-[MIT](LICENSE) © 2026 Ahmet Özkan.
+[MIT](LICENSE) © 2026 ahmetozkanio.
