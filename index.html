@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anons — Mağaza yayını</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#20202e;--muted:#686978;--line:#e5e4ec;--purple:#6940e4;--light:#f4f1ff}
+body{background:#f6f6fa;margin:0;color:var(--ink);font:1rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:10px;padding:0 16px;min-height:40px;font-size:.9rem;font-weight:600;transition:background .16s,box-shadow .16s}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid #ac94ff;outline-offset:2px}
+button:not(:disabled):active{transform:translateY(1px)}
+[hidden]{display:none!important}
+svg,[data-icon]{display:block;flex:none}
+.wrap{width:min(1120px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.nav,.logo,.actions,.heading,.queuefoot,.fieldhead,.checks,.status,.song,.row,.buttons,footer{display:flex;align-items:center}
+.nav,.heading,.fieldhead,.checks{justify-content:space-between}
+.nav{height:76px}
+.logo{font-weight:760;letter-spacing:-1px;font-size:1.55rem;gap:10px}
+.mark{display:flex;align-items:center;justify-content:center;gap:3px;width:38px;height:38px;border-radius:12px;background:var(--purple)}
+.mark i{height:10px;width:3px;border-radius:5px;background:#fff}
+.mark i:nth-child(2){height:18px}.mark i:nth-child(3){height:25px}.mark i:nth-child(4){height:15px}
+.actions,.buttons{gap:10px}
+.outlined,.square{background:white;border:1px solid #dedee6;box-shadow:0 1px 2px #19172b05}
+.outlined:hover,.icon:hover,.secondary:hover{background:#f5f4fa}
+.square,.icon{width:40px;padding:0;color:var(--muted)}
+.icon{width:32px;min-height:32px}
+#remove:hover{color:#b02942;background:#fff1f1}
+#connect.on{color:#15715b;border-color:#bbe5d7;background:#edfbf6}
+.primary{background:var(--purple);color:white}
+.primary:hover{background:#542bce}
+.player{overflow:hidden;isolation:isolate;position:relative;display:flex;align-items:center;justify-content:space-between;padding:32px 40px;margin:30px 0 24px;background:radial-gradient(ellipse at 65% 130%,#483877 0,transparent 57%),linear-gradient(110deg,#18172c,#24213f 65%,#211c39);border-radius:22px;color:white;min-height:184px}
+.playinfo{width:34%;z-index:1}
+.status{color:#dfdcf6;gap:9px;font-size:.9rem;font-weight:500}
+.status i{height:8px;width:8px;border-radius:50%;background:#afa9c6;box-shadow:0 0 0 4px #ffffff10}
+.running .status i{background:#63edba;box-shadow:0 0 0 4px #63edba20}
+h1,h2,p{margin:0}h1{font-size:clamp(1.6rem,2.65vw,2.1rem);line-height:1.22;letter-spacing:-1px;margin:13px 0 8px;overflow-wrap:anywhere}
+.song{font-size:.94rem;gap:8px;color:#b3afcd}
+.song b{font-weight:500;color:#f0eefc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wave{display:flex;align-items:center;justify-content:space-evenly;position:absolute;z-index:-1;width:42%;height:125px;left:34%;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent)}
+.wave i{width:1%;border-radius:20px;height:var(--h);background:linear-gradient(#f3b8fc,#af8eff 45%,#8652fc);opacity:var(--a)}
+.running .wave i{animation:pulse .88s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes pulse{from{transform:scaleY(.36)}to{transform:scaleY(1.15)}}
+@media(prefers-reduced-motion:reduce){.running .wave i{animation:none}}
+.transport{text-align:center;min-width:175px}
+#start{width:100%;height:50px;background:#fff;color:#241c40;font-size:1rem;border-radius:13px;gap:11px}
+#start:hover{background:#eeeaff}
+#countdown{font-size:.87rem;color:#d6d1ef;margin-top:11px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;align-items:start}
+.panel,dialog{border:1px solid var(--line);box-shadow:0 3px 10px #221c4204;background:#fff;border-radius:19px;min-width:0;padding:24px}
+.heading{margin-bottom:20px;min-height:40px;gap:6px}
+h2{font-size:1.21rem;line-height:1.3;letter-spacing:-.55px;font-weight:670}
+#total{font-size:.83rem;vertical-align:middle;background:#f1f0f6;color:#656477;border-radius:8px;padding:3px 8px;margin-left:4px}
+#list{display:grid;gap:10px}
+.row{border:1px solid var(--line);border-radius:14px;gap:13px;padding:14px 14px 14px 10px;position:relative;min-height:84px;min-width:0}
+.row.active{background:#f7f5ff;border-color:#a690fa;box-shadow:0 0 0 1px #af97ff33}
+.row.dragover{border-top:3px solid var(--purple)}
+.grip{color:#aaa9b9;cursor:grab;padding:0;min-height:32px;width:15px}
+.listen{height:43px;width:43px;flex:none;border-radius:50%;color:#6841d9;background:#eae4ff;padding:0}
+.row:nth-child(3n+2) .listen{color:#137961;background:#dff6ed}
+.row:nth-child(3n+3) .listen{color:#be5c25;background:#ffeddc}
+.listen:hover{box-shadow:0 0 0 3px #9981ef35}
+.item{display:block;flex:1;min-width:0;padding:0;text-align:left;font-size:1rem}
+.item strong{display:block;font-weight:620;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.meta{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:.815rem;font-weight:400;color:var(--muted);flex-wrap:wrap}
+.meta svg{width:14px;height:14px}
+.switch{padding:0;width:36px;min-height:21px;flex:none;background:#c2c3ce;border-radius:20px;justify-content:flex-start}
+.switch:before{content:"";border-radius:50%;margin:3px;width:15px;height:15px;background:white;box-shadow:0 1px 2px #1d153633}
+.switch[aria-checked=true]{background:var(--purple);justify-content:flex-end}
+.sort{display:flex;flex-direction:column;gap:1px}
+.sort button{width:17px;min-height:18px;padding:0;color:#727185}
+.sort button:hover{background:#ece9fc}
+.sort button:disabled{opacity:.18}
+.queuefoot{border-top:1px solid var(--line);padding-top:19px;margin-top:21px;gap:8px;color:var(--muted)}
+.spacer{flex:1}
+.plain{min-height:24px;padding:0;gap:5px;font-weight:550}
+.plain:hover{color:var(--purple);text-decoration:underline}
+.violet{color:var(--purple);font-size:.85rem}
+form{display:grid;gap:17px;min-width:0}
+label,.fieldhead{display:block;font-weight:550;font-size:.89rem;color:#434251}
+.fieldhead{display:flex}
+input:not([type=checkbox],[type=range]),select,textarea{width:100%;display:block;margin-top:7px;min-height:42px;padding:9px 12px;border-radius:9px;border:1px solid #dedde6;background:white;color:var(--ink);font-weight:400;font-size:.95rem;min-width:0}
+select{appearance:none;padding-right:32px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236c6c7c' stroke-width='1.7'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right 11px center no-repeat}
+textarea{resize:vertical;min-height:108px;padding-bottom:24px;line-height:1.52}
+.area{position:relative;margin-bottom:15px}
+#length{position:absolute;bottom:6px;right:15px;background:white;font-size:.75rem;color:var(--muted)}
+.seg,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.seg{background:#f1f1f6;padding:4px;border-radius:11px;gap:4px}
+.seg button{color:#686778;min-height:35px;padding:0 6px}
+.seg button.selected{background:white;color:var(--purple);box-shadow:0 1px 5px #18133517;border-radius:8px}
+.checks label{display:flex;align-items:center;gap:7px;font-weight:450}
+input[type=checkbox]{width:16px;height:16px;margin:0}
+input{accent-color:var(--purple)}
+.buttons{margin-top:3px}
+.buttons button{flex:1;min-height:44px}
+.drop{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;padding:30px 10px;border:1px dashed #a694ef;border-radius:14px;color:var(--purple);background:var(--light);cursor:pointer;overflow-wrap:anywhere}
+.drop input[type=file]{position:absolute;opacity:0;width:1px;min-height:1px;height:1px;padding:0}
+.drop strong{max-width:100%}
+.drop span:last-of-type,.hint,footer,#detail{font-size:.88rem;font-weight:400;color:var(--muted)}
+footer{gap:8px;padding:22px 4px 35px}
+#voiceHint{margin-top:8px;color:#924804}
+#feedback{padding:13px 18px;background:#eeeafa;border-radius:10px;margin:-8px 0 18px;color:#5134a1;font-size:.93rem}
+#feedback.error{color:#972938;background:#ffe7e9}
+dialog{width:min(420px,92vw);padding:26px;color:var(--ink)}
+dialog::backdrop{background:#12102663;backdrop-filter:blur(3px)}
+#detail{margin:15px 0 22px}
+@media(max-width:960px){.panel{padding:18px}.grid{gap:14px}.row{gap:8px;padding:12px 8px}.player{padding:27px}.wave{width:35%;left:37%}.playinfo{width:38%}.heading .primary{padding:0 9px}.item{font-size:.94rem}}
+@media(max-width:810px){.grid{grid-template-columns:1fr}.wrap{width:min(630px,93%)}.wave{width:29%;left:37%}.player{min-height:160px;margin:18px 0}.row{gap:12px}.playinfo{width:44%}.editor{scroll-margin:15px}}
+@media(max-width:560px){.nav{height:66px}.logo{font-size:1.23rem;gap:6px}.actions{gap:6px}.mark{width:31px;height:32px;gap:2px;border-radius:9px}.nav button{min-height:36px;padding:0 8px;font-size:.8rem;gap:5px}.nav .square{width:35px}.player{display:block;padding:21px}.playinfo{width:72%}.wave{width:42%;left:63%;top:8px;opacity:.75;height:100px}.transport{display:flex;align-items:center;gap:14px;margin-top:22px}#start{width:auto;font-size:.91rem;height:43px;padding:0 12px}#countdown{margin:0;font-size:.8rem;flex:1}.panel{padding:15px}.heading{margin-bottom:13px}h2{font-size:1.08rem}.heading .primary,.queuefoot button,.checks label,.checks button{font-size:.81rem}.row{gap:9px}.grip{display:none}.listen{width:36px;height:36px;min-height:36px}.meta{font-size:.77rem}.song{font-size:.85rem}.pair{gap:10px}select{font-size:.88rem}.buttons button{padding:0 9px}.queuefoot{gap:5px}.heading .primary{gap:4px}#total{margin-left:0;padding:2px 5px}}
+@media(max-width:380px){#total,.nav #connect [data-icon]{display:none}.nav button{font-size:.74rem}.row{gap:6px}.queuefoot{flex-wrap:wrap}.panel{padding:12px}.checks{flex-wrap:wrap;gap:5px}}
+
+</style>
+
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span>Anons</div>
+  <div class="actions"><button id="connect" class="outlined"><span data-icon="link"></span><span id="linkText">Müzik sekmesini bağla</span></button>
+  <button id="settings" class="outlined square" aria-label="Yayın ayarları" title="Yayın ayarları"><span data-icon="settings"></span></button></div>
+</div></header>
+<main class="wrap">
+  <section class="player">
+    <div class="playinfo">
+      <div class="status"><i></i><span id="status">Yayın beklemede</span></div>
+      <h1 id="current">Mağaza yayını</h1>
+      <div class="song"><span id="lead">Sırada</span> <b id="next"></b></div>
+    </div>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="transport">
+      <button id="start"><span data-icon="play"></span><span id="startText">Yayını başlat</span></button>
+      <div id="countdown">15 dakikada bir anons</div>
+    </div>
+  </section>
+  <p role="status" id="feedback" hidden></p>
+  <div class="grid">
+    <section class="panel queue">
+      <div class="heading"><h2>Kampanyalar <small id="total"></small></h2>
+        <button class="primary" id="new"><span data-icon="plus"></span>Yeni kampanya</button></div>
+      <div id="list"></div>
+      <div class="queuefoot"><span data-icon="repeat"></span>
+        <button id="cycle" class="plain">Sırayla tekrarla</button>
+        <span class="spacer"></span><span data-icon="clock"></span><button class="plain" id="intervalButton"></button>
+      </div>
+    </section>
+    <section class="panel editor" id="editor">
+      <div class="heading"><h2 id="editTitle">Kampanyayı düzenle</h2><button id="remove" class="icon" title="Kampanyayı sil" aria-label="Kampanyayı sil"><span data-icon="trash"></span></button></div>
+      <form id="campaign">
+        <label>Kampanya adı<input id="name" required maxlength="65" placeholder="Örn. Hafta sonu fırsatı"></label>
+        <div class="seg"><button type="button" id="textTab"><span data-icon="text"></span>Metin</button><button type="button" id="audioTab"><span data-icon="upload"></span>Ses dosyası</button></div>
+        <div id="textFields">
+          <div class="fieldhead"><label for="copy">Anons metni</label><button type="button" class="plain violet" id="template"><span data-icon="spark"></span>Metin oluştur</button></div>
+          <div class="area"><textarea id="copy" maxlength="500" placeholder="Müşterilerinizin duymasını istediğiniz metni yazın."></textarea><small id="length"></small></div>
+          <div class="pair"><label>Türkçe ses<select id="voice"></select></label>
+          <label>Okuma tarzı<select id="style"><option value="normal">Dengeli</option><option value="warm">Sıcak</option><option value="bright">Enerjik</option></select></label></div>
+          <p class="hint" id="voiceHint" hidden>Türkçe ses bulunamadı. Cihazınıza Türkçe ses ekleyin veya bir kayıt yükleyin.</p>
+        </div>
+        <div id="audioFields" hidden><label class="drop"><span data-icon="upload"></span><strong id="filename">Ses dosyası seçin</strong><span>MP3, WAV veya M4A · En fazla 25 MB</span><input type="file" id="file" accept=".mp3,.wav,.m4a,audio/*"></label></div>
+        <div class="pair"><label>Başlangıç saati<input type="time" id="from" required></label><label>Bitiş saati<input type="time" id="to" required></label></div>
+        <div class="checks"><label><input type="checkbox" id="once">Yalnızca bir kez çal</label>
+        <button type="button" id="dateBtn" class="plain violet"><span data-icon="calendar"></span>Tarih seç</button></div>
+        <div class="pair" id="dates" hidden><label>İlk gün<input type="date" id="dateFrom"></label><label>Son gün<input type="date" id="dateTo"></label></div>
+        <div class="buttons"><button type="button" id="preview" class="outlined"><span data-icon="play"></span><span id="previewText">Ön dinle</span></button>
+        <button class="primary" type="submit" id="save"><span data-icon="check"></span>Kaydet</button></div>
+      </form>
+    </section>
+  </div>
+  <footer><span data-icon="device"></span> Kampanyalar bu tarayıcıda saklanır.</footer>
+</main>
+<dialog id="config"><form id="configForm">
+  <h2>Yayın ayarları</h2>
+  <label>Anonslar arası süre (dakika)<input required id="interval" type="number" min="1" max="1440"></label>
+  <label class="checks">Müziği kısma oranı <output id="amount"></output></label><input type="range" id="duck" min="0" max="100" step="5" aria-label="Müziği kısma oranı">
+  <label class="checks">Anons ses seviyesi <output id="level"></output></label><input type="range" id="volume" min="5" max="100" step="5" aria-label="Anons ses seviyesi">
+  <p class="hint">İlk anons yayını başlattığınızda çalar. Sonraki anonslar seçtiğiniz aralıklarla sırayla çalar. Yayın boyunca bu sekmeyi açık tutun.</p>
+  <div class="buttons"><button type="button" class="outlined" data-close>Vazgeç</button><button class="primary">Kaydet</button></div>
+</form></dialog>
+<dialog id="compose"><form id="composeForm">
+  <h2>Kampanya metni oluştur</h2>
+  <label>Ürün veya kategori<input required maxlength="90" id="product" placeholder="Örn. Tüm kahvelerde"></label>
+  <label>Teklif<input required maxlength="120" id="offer" placeholder="Örn. %20 indirim"></label>
+  <label>Geçerlilik<input maxlength="80" id="until" placeholder="Örn. Bugün saat 18.00’e kadar"></label>
+  <label>Şablon<select id="tone"><option>Samimi</option><option>Enerjik</option><option>Kurumsal</option></select></label>
+  <p class="hint">Oluşan metni kaydetmeden önce düzenleyebilirsiniz.</p>
+  <div class="buttons"><button type="button" class="outlined" data-close>Vazgeç</button><button class="primary">Metni yerleştir</button></div>
+</form></dialog>
+<dialog id="confirm"><h2 id="question"></h2><p id="detail"></p><div class="buttons"><button class="outlined" data-close>Vazgeç</button><button id="accept" class="primary">Onayla</button></div></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const icons = {
+  play:'M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z',
+  stop:'M5 5h14v14H5Z',
+  link:'M10 13a5 5 0 0 0 7 .1l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.1l-4 4a5 5 0 0 0 7 7l2-2',
+  settings:'M3 6h4m4 0h10M3 18h10m4 0h4M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 12h10m4 0h4m-8 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  plus:'M12 4v16M4 12h16',check:'m4 12 5 5 11-11',repeat:'m16 2 4 4-4 4M20 6H8q-5 0-5 6M8 22l-4-4 4-4M4 18h12q5 0 5-6',
+  text:'M4 7V4h16v3M12 4v16m-4 0h8',upload:'M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5',
+  calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  device:'M3 4h18v13H3zM12 17v4M8 21h8',
+  spark:'M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9M19 2v6m-3-3h6',
+  up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',
+  grip:'M8 5v.2M16 5v.2M8 12v.2M16 12v.2M8 19v.2M16 19v.2',
+  sound:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4'
+};
+function icon(key, size=18) {
+  const fill = ['play','stop'].includes(key) ? 'currentColor' : 'none';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="${fill}" stroke="currentColor" stroke-width="${key==='grip'?3.7:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[key]}"/></svg>`;
+}
+document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML=icon(el.dataset.icon));
+for(let i=0;i<88;i++) {
+  const bar=document.createElement('i');
+  const envelope = Math.sin(Math.PI*i/88)**1.3;
+  const height=6+envelope*(17+57*Math.sin(i*.175)**2+19*Math.cos(i*1.51));
+  bar.style.cssText=`--h:${height}%;--a:${.54+.4*Math.abs(Math.cos(i*.18))};--delay:-${(i*71)%695}ms`;
+  $('wave').append(bar);
+}
+function report(message, error=false) {
+  $('feedback').hidden=!message;
+  $('feedback').classList.toggle('error',error);
+  $('feedback').textContent=message;
+}
+function confirmAction(title, message, action) {
+  $('question').textContent=title;
+  $('detail').textContent=message;
+  $('accept').onclick=()=>{ $('confirm').close(); action(); };
+  $('confirm').showModal();
+}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const examples=[
+  ['Hafta sonu fırsatı','Hafta sonuna özel fırsatı kaçırmayın! Tüm kahve çeşitlerinde yüzde yirmi indirim sizi bekliyor. Keyifli alışverişler!','bright'],
+  ['İkinci ürüne %50 indirim','Seçili ürünlerde ikinci ürün şimdi yarı fiyatına! Kampanyalı ürünleri reyonlarımızda keşfedin.','warm'],
+  ['Taze fırın ürünleri','Sıcacık ekmeklerimiz fırından yeni çıktı. Taze ekmekler için sizi fırın reyonumuza bekliyoruz.','normal']
+];
+function makeEntry(name='',copy='',style='normal'){
+  return {id:crypto.randomUUID(),name,copy,style,voice:'',mode:'text',from:'00:00',to:'23:59',dateFrom:'',dateTo:'',once:false,enabled:true};
+}
+let entries=examples.map(values=>makeEntry(...values));
+let settings={interval:15,duck:80,volume:80,repeat:true};
+let db,selection='',mode='text',dirty=false, fileBlob, spokenVoices=[];
+let running=false,nextAt=0,lastId='',played=new Set(),busy=null,stream=null,ctx,musicGain;
+const synth=window.speechSynthesis;
+function storeData(){
+  if(!db) return report('Opsiyonel kayıt alanı kullanılamıyor. Değişiklikler bu oturumda kalacak.',true);
+  try{
+    const tx=db.transaction('local','readwrite');
+    tx.objectStore('local').put({entries,settings},'panel');
+    tx.onabort=()=>report('Kayıt başarısız. Tarayıcının depolama alanını kontrol edin.',true);
+  } catch { report('Değişiklikler tarayıcıya kaydedilemedi.',true); }
+}
+function init(){
+  render();
+  loadEditor(entries[0] || makeEntry());
+  document.body.inert=false;
+}
+document.body.inert=true;
+function storageFailed(){
+  init();
+  report('Depolama kapalı. Kampanyalar yalnızca bu oturumda kalacak.',true);
+}
+try {
+  const open=indexedDB.open('anons-studio',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('local');
+  open.onerror=storageFailed;
+  open.onsuccess=()=>{
+    db=open.result;
+    const read=db.transaction('local').objectStore('local').get('panel');
+    read.onsuccess=()=>{
+      if(read.result) ({entries,settings}=read.result);
+      init();
+    };
+    read.onerror=storageFailed;
+  };
+} catch {storageFailed();}
+function refreshVoices(preferred=$('voice').value) {
+  spokenVoices=(synth?.getVoices() || []).filter(v=>/^tr([-_]|$)/i.test(v.lang));
+  $('voice').replaceChildren(new Option('Cihaz varsayılanı',''));
+  for(const voice of spokenVoices) $('voice').add(new Option(voice.name,voice.voiceURI));
+  if(spokenVoices.some(v=>v.voiceURI===preferred)) $('voice').value=preferred;
+  $('voiceHint').hidden=spokenVoices.length>0;
+}
+synth?.addEventListener('voiceschanged',()=>refreshVoices());
+function fieldMode(value){
+  mode=value;
+  for(const kind of ['audio','text']){
+    $(kind+'Fields').hidden=mode!==kind;
+    $(kind+'Tab').classList.toggle('selected',mode===kind);
+    $(kind+'Tab').setAttribute('aria-pressed',mode===kind);
+  }
+}
+function showDates(visible){
+  $('dates').hidden=!visible;
+  $('dateBtn').innerHTML=icon('calendar',16)+(visible?'Tarihleri kaldır':'Tarih seç');
+  if(!visible) $('dateFrom').value=$('dateTo').value='';
+}
+function count(){ $('length').textContent=$('copy').value.length+' / 500'; }
+const fields=['name','copy','style','from','to','dateFrom','dateTo'];
+function loadEditor(item){
+  selection=item.id;
+  fields.forEach(key=>$(key).value=item[key]);
+  $('once').checked=item.once;
+  $('file').value='';
+  fileBlob=item.blob;
+  $('filename').textContent=fileBlob?.name || 'Ses dosyası seçin';
+  refreshVoices(item.voice);
+  showDates(item.dateFrom || item.dateTo);
+  fieldMode(item.mode);
+  count();
+  const existing=entries.some(e=>e.id===selection);
+  $('remove').hidden=!existing;
+  $('editTitle').textContent=existing?'Kampanyayı düzenle':'Yeni kampanya';
+  dirty=false;
+  render();
+}
+function changeEditor(item){
+  const show=()=>{
+    if(busy?.preview) stopAudio();
+    loadEditor(item);
+    report('');
+    if(innerWidth<=810) $('editor').scrollIntoView({behavior:'smooth'});
+    if(!item.name) $('name').focus();
+  };
+  if(dirty) confirmAction('Değişikliklerden vazgeçilsin mi?','Kaydedilmemiş düzenlemeler silinecek.',show);
+  else show();
+}
+$('new').onclick=()=>changeEditor(makeEntry());
+$('campaign').oninput=()=>{dirty=true;count();};
+$('textTab').onclick=()=>{fieldMode('text');dirty=true;};
+$('audioTab').onclick=()=>{fieldMode('audio');dirty=true;};
+$('dateBtn').onclick=()=>{showDates($('dates').hidden);dirty=true;};
+$('file').onchange=()=>{
+  const file=$('file').files[0];
+  if(!file)return;
+  if(file.size>25*1024*1024 || !file.size || !(file.type.startsWith('audio/') || /\.(mp3|wav|m4a)$/i.test(file.name))){
+    $('file').value='';
+    return report('25 MB veya daha küçük, geçerli bir ses dosyası seçin.',true);
+  }
+  fileBlob=file;
+  $('filename').textContent=file.name;
+  if(!$('name').value.trim()) $('name').value=file.name.replace(/\.[^.]+$/,'').slice(0,65);
+  dirty=true;
+  report('');
+};
+function draft(){
+  const existing=entries.find(e=>e.id===selection);
+  const item={id:selection,mode,once:$('once').checked,enabled:existing?.enabled ?? true,voice:$('voice').value};
+  fields.forEach(key=>item[key]=$(key).value.trim());
+  if(mode==='audio') item.blob=fileBlob;
+  return item;
+}
+function validSource(item){
+  if(item.mode==='text' ? item.copy : item.blob) return true;
+  report(item.mode==='text'?'Anons metnini yazın.':'Bir ses dosyası seçin.',true);
+  return false;
+}
+$('campaign').onsubmit=event=>{
+  event.preventDefault();
+  const item=draft();
+  if(!item.name) return $('name').focus();
+  if(!validSource(item))return;
+  if(item.dateFrom && item.dateTo && item.dateFrom>item.dateTo)return report('Son gün, ilk günden önce olamaz.',true);
+  const index=entries.findIndex(e=>e.id===selection);
+  if(index<0)entries.push(item);
+  else entries[index]=item;
+  report('Kampanya kaydedildi.');
+  storeData();
+  loadEditor(item);
+};
+$('remove').onclick=()=>confirmAction('Kampanya silinsin mi?', 'Bu kampanya ve eklediğiniz kayıt listeden silinecek.',()=>{
+  if(busy?.id===selection)stopAudio();
+  entries=entries.filter(e=>e.id!==selection);
+  storeData();
+  loadEditor(entries[0]||makeEntry());
+  if(!entries.length)stopBroadcast();
+});
+$('template').onclick=()=>$('compose').showModal();
+$('composeForm').onsubmit=event=>{
+  event.preventDefault();
+  const product=$('product').value.trim(),offer=$('offer').value.trim(),until=$('until').value.trim();
+  if(!product||!offer)return;
+  const deal=[until,product,offer].filter(Boolean).join(' ');
+  const texts=[`Değerli müşterilerimiz, size güzel bir haberimiz var. ${deal}! Keyifli alışverişler dileriz.`,
+    `Bu fırsatı kaçırmayın! ${deal}! Detaylar için satış ekibimize danışabilirsiniz.`,
+    `Sayın müşterilerimiz, ${deal} fırsatından yararlanabilirsiniz. İyi alışverişler dileriz.`];
+  $('copy').value=texts[$('tone').selectedIndex];
+  if(!$('name').value.trim())$('name').value=product.slice(0,65);
+  $('style').value=['warm','bright','normal'][$('tone').selectedIndex];
+  count();
+  dirty=true;
+  $('compose').close();
+};
+function outputs(){
+  $('amount').value='%'+$('duck').value;
+  $('level').value='%'+$('volume').value;
+}
+$('settings').onclick=$('intervalButton').onclick=()=>{
+  for(const key of ['interval','duck','volume'])$(key).value=settings[key];
+  outputs();
+  $('config').showModal();
+};
+$('configForm').oninput=outputs;
+$('configForm').onsubmit=event=>{
+  event.preventDefault();
+  const old=settings.interval;
+  for(const key of ['interval','duck','volume'])settings[key]=Number($(key).value);
+  if(running && old!==settings.interval)nextAt=Date.now()+settings.interval*60000;
+  $('config').close();
+  storeData();
+  render();
+};
+$('cycle').onclick=()=>{
+  settings.repeat=!settings.repeat;
+  storeData();
+  render();
+};
+function eligible(e,now){
+  const day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  const t=now.toTimeString().slice(0,5);
+  if(!e.enabled || (e.dateFrom && day<e.dateFrom) || (e.dateTo && day>e.dateTo))return false;
+  return e.from<=e.to ? t>=e.from && t<=e.to : t>=e.from || t<=e.to;
+}
+function upcoming(now=new Date()){
+  const start=entries.findIndex(e=>e.id===lastId)+1;
+  return entries.slice(start).concat(entries.slice(0,start)).find(e=>eligible(e,now) && (settings.repeat || !played.has(e.id)));
+}
+function reorder(id,target){
+  const source=entries.findIndex(e=>e.id===id);
+  if(source<0 || target<0 || target>=entries.length || target===source)return;
+  entries.splice(target,0,entries.splice(source,1)[0]);
+  storeData();
+  render();
+}
+function render(){
+  $('total').textContent=entries.length;
+  $('intervalButton').textContent=settings.interval+' dakikada bir';
+  $('cycle').textContent=settings.repeat?'Sırayla tekrarla':'Tek tur çal';
+  $('list').replaceChildren();
+  if(!entries.length)$('list').textContent='Yayın için ilk kampanyanızı ekleyin.';
+  entries.forEach((item,index)=>{
+    const row=document.createElement('div');
+    row.className='row'+(selection===item.id?' active':'');
+    const fullDay=item.from==='00:00' && item.to==='23:59';
+    const hours=fullDay?'Tüm gün':item.from+' – '+item.to;
+    const playing=busy?.id===item.id;
+    row.innerHTML=`<span class="grip" draggable="true" title="Sıralamak için sürükleyin">${icon('grip')}</span>
+      <button class="listen">${icon(playing?'stop':'play',17)}</button>
+      <button class="item"><strong></strong><span class="meta">${icon(item.mode==='text'?'text':'sound')}${item.mode==='text'?'Metin':'Kayıt'} · ${icon('clock')}${hours}${item.once?' · Tek sefer':''}</span></button>
+      <button class="switch" role="switch" aria-checked="${item.enabled}"></button>
+      <div class="sort"><button title="Yukarı taşı" aria-label="Yukarı taşı">${icon('up',16)}</button><button title="Aşağı taşı" aria-label="Aşağı taşı">${icon('down',16)}</button></div>`;
+    row.querySelector('strong').textContent=item.name;
+    const [listen,edit,toggle,up,down]=row.querySelectorAll('button');
+    listen.setAttribute('aria-label',item.name+(playing?' durdur':' dinle'));
+    listen.onclick=()=>playing?stopAudio():preview(item);
+    edit.onclick=()=>changeEditor(item);
+    toggle.setAttribute('aria-label',item.name+' yayında');
+    toggle.onclick=()=>{
+      item.enabled=!item.enabled;
+      played.delete(item.id);
+      if(!item.enabled && busy?.id===item.id && !busy.preview)stopAudio();
+      storeData();
+      render();
+    };
+    up.disabled=index===0;
+    down.disabled=index===entries.length-1;
+    up.onclick=()=>reorder(item.id,index-1);
+    down.onclick=()=>reorder(item.id,index+1);
+    row.ondragstart=e=>e.dataTransfer.setData('text/plain',item.id);
+    row.ondragover=e=>{e.preventDefault();row.classList.add('dragover');};
+    row.ondragleave=()=>row.classList.remove('dragover');
+    row.ondrop=e=>{e.preventDefault();row.classList.remove('dragover');reorder(e.dataTransfer.getData('text/plain'),index);};
+    $('list').append(row);
+  });
+  updatePlayer();
+}
+
+function updatePlayer(){
+  const next=upcoming(new Date(running?Math.max(Date.now(),nextAt):Date.now()));
+  $('status').textContent=busy?.preview?'Ön dinleme':running?'Yayın açık':'Yayın beklemede';
+  $('current').textContent=busy?.name||'Mağaza yayını';
+  $('next').textContent=next?.name||'Uygun kampanya yok';
+  $('lead').textContent=next?'Sırada':'';
+  document.querySelector('.player').classList.toggle('running',running||!!busy);
+  $('start').firstElementChild.innerHTML=icon(running?'stop':'play');
+  $('startText').textContent=running?'Yayını durdur':'Yayını başlat';
+  $('previewText').textContent=busy?.preview?'Durdur':'Ön dinle';
+  $('preview').firstElementChild.innerHTML=icon(busy?.preview?'stop':'play');
+  $('preview').disabled=!!busy&&!busy.preview;
+  const left=Math.max(0,Math.ceil((nextAt-Date.now())/1000));
+  const counter=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  $('countdown').textContent=running?(next?'Sonraki anons · '+counter:'Saat aralığı bekleniyor'):settings.interval+' dakikada bir anons';
+}
+function musicLevel(value){
+  if(!musicGain)return;
+  const gain=musicGain.gain;
+  gain.cancelScheduledValues(ctx.currentTime);
+  gain.setTargetAtTime(value,ctx.currentTime,value===1 ? .26 : .12);
+}
+function disconnect(){
+  stream?.getTracks().forEach(t=>t.stop());
+  stream=null;
+  musicGain?.disconnect();
+  musicGain=null;
+  ctx?.close().catch(()=>{});
+  ctx=null;
+  $('linkText').textContent='Müzik sekmesini bağla';
+  $('connect').classList.remove('on');
+}
+$('connect').onclick=async()=>{
+  if(stream){disconnect();return report('Müzik bağlantısı kesildi. Anonslar bağımsız çalabilir.');}
+  if(!navigator.mediaDevices?.getDisplayMedia || !navigator.mediaDevices.getSupportedConstraints().suppressLocalAudioPlayback){
+    return report('Sekme sesini yönetmek için masaüstü Chrome kullanın. Anonsları bağımsız dinleyebilirsiniz.',true);
+  }
+  $('connect').disabled=true;
+  try{
+    ctx=new AudioContext();
+    const resume=ctx.resume();
+    stream=await navigator.mediaDevices.getDisplayMedia({
+      video:true,audio:{suppressLocalAudioPlayback:true},selfBrowserSurface:'exclude',
+      systemAudio:'exclude',surfaceSwitching:'exclude',monitorTypeSurfaces:'exclude'
+    });
+    await resume;
+    const track=stream.getAudioTracks()[0];
+    const video=stream.getVideoTracks()[0];
+    if(!track || video?.getSettings().displaySurface!=='browser' || !track.getSettings().suppressLocalAudioPlayback){
+      throw new Error('Bir Chrome sekmesi seçin ve sekme sesini de paylaşın.');
+    }
+    const src=ctx.createMediaStreamSource(new MediaStream([track]));
+    musicGain=ctx.createGain();
+    src.connect(musicGain).connect(ctx.destination);
+    if(busy)musicLevel(1-settings.duck/100);
+    video.enabled=false;
+    const connected=stream;
+    for(const t of connected.getTracks())t.onended=()=>{
+      if(connected!==stream)return;
+      disconnect();
+      report('Sekme paylaşımı sona erdi. Müziği kısmak için yeniden bağlayın.',true);
+    };
+    $('linkText').textContent='Müziği ayır';
+    $('connect').classList.add('on');
+    report('Müzik bağlandı. Anons sırasında seçili sekmenin sesi kısılacak.');
+  }catch(e){
+    disconnect();
+    report(e.name==='NotAllowedError'?'Paylaşım başlamadı. Müzik sekmesini sesiyle birlikte seçin.':e.message,true);
+  }finally{$('connect').disabled=false;}
+};
+function spokenText(text){
+  return text.replace(/%\s*(\d+(?:[,.]\d+)?)/g,'yüzde $1')
+    .replace(/(\d+)[.,](\d{2})\s*(?:TL\b|₺)/gi,'$1 lira $2 kuruş')
+    .replace(/(\d+)\s*(?:TL\b|₺)/gi,'$1 lira')
+    .replace(/\b(\d{1,2}):00\b/g,'$1').replace(/\b(\d{1,2}):(\d{2})\b/g,'$1 $2');
+}
+function finish(task,success=false,message=''){
+  if(busy!==task)return;
+  busy=null;
+  clearTimeout(task.delay);
+  clearTimeout(task.limit);
+  if(task.audio){
+    task.audio.pause();
+    URL.revokeObjectURL(task.audio.src);
+  }
+  if(task.utterance)synth.cancel();
+  musicLevel(1);
+  if(!task.preview && success){
+    played.add(task.id);
+    const saved=entries.find(e=>e.id===task.id);
+    if(task.once && saved?.once){saved.enabled=false;storeData();}
+    if(!entries.some(e=>e.enabled && (settings.repeat||!played.has(e.id))))stopBroadcast();
+  }
+  if(message){
+    if(!task.preview)stopBroadcast();
+    report(message,true);
+  }
+  render();
+}
+function stopAudio(){
+  if(busy)finish(busy);
+}
+function play(item,isPreview){
+  const task={id:item.id,preview:isPreview,name:item.name||'Ön dinleme',once:item.once};
+  busy=task;
+  const fail=()=>finish(task,false,item.mode==='text'?'Türkçe seslendirilemedi. Cihazda Türkçe bir ses seçin veya ses dosyası yükleyin.':'Kayıt oynatılamadı. Dosya biçimini ve tarayıcının ses iznini kontrol edin.');
+  if(item.mode==='text'){
+    if(!synth || !window.SpeechSynthesisUtterance)return fail();
+    const u=new SpeechSynthesisUtterance(spokenText(item.copy));
+    u.lang='tr-TR';
+    u.voice=spokenVoices.find(v=>v.voiceURI===item.voice)||spokenVoices[0]||null;
+    u.volume=settings.volume/100;
+    u.rate={normal:1,warm:.93,bright:1.07}[item.style];
+    u.pitch={normal:1,warm:.96,bright:1.09}[item.style];
+    u.onend=()=>finish(task,true);
+    u.onerror=fail;
+    task.utterance=u;
+  }else{
+    const audio=new Audio(URL.createObjectURL(item.blob));
+    audio.volume=settings.volume/100;
+    audio.onended=()=>finish(task,true);
+    audio.onerror=fail;
+    task.audio=audio;
+  }
+  musicLevel(1-settings.duck/100);
+  const begin=()=>{
+    if(task!==busy)return;
+    task.limit=setTimeout(fail,task.audio?600000:150000);
+    if(task.audio)task.audio.play().catch(fail);
+    else synth.speak(task.utterance);
+  };
+  if(musicGain)task.delay=setTimeout(begin,450);
+  else begin();
+  render();
+}
+function preview(item){
+  if(busy && !busy.preview)return report('Ön dinleme için anonsun bitmesini bekleyin.');
+  stopAudio();
+  if(!validSource(item))return;
+  report('');
+  play(item,true);
+}
+$('preview').onclick=()=>busy?.preview ? stopAudio() : preview(draft());
+function stopBroadcast(){
+  running=false;
+  played.clear();
+  lastId='';
+  stopAudio();
+  updatePlayer();
+}
+function tick(){
+  if(running && !busy && Date.now()>=nextAt){
+    const item=upcoming();
+    if(item){
+      lastId=item.id;
+      nextAt=Date.now()+settings.interval*60000;
+      play(item,false);
+    } else if(!entries.some(e=>e.enabled && (settings.repeat||!played.has(e.id)))){
+      stopBroadcast();
+    }
+  }
+  updatePlayer();
+}
+$('start').onclick=()=>{
+  if(running)return stopBroadcast();
+  if(!entries.some(e=>e.enabled))return report('Önce en az bir kampanyayı etkinleştirin.',true);
+  const start=()=>{
+    stopAudio();
+    report(stream?'':'Anonslar bağımsız çalıyor. Müziğin otomatik kısılması için sekmeyi bağlayın.');
+    running=true;
+    nextAt=Date.now();
+    tick();
+  };
+  if(dirty)confirmAction('Kayıtlı listeyi başlat?', 'Henüz kaydetmediğiniz değişiklikler bu yayına dahil olmayacak.',start);
+  else start();
+};
+setInterval(tick,1000);
+window.addEventListener('pagehide',()=>{stopBroadcast();disconnect();});
+
+</script>
+</body>
+</html>
