@@ -2,7 +2,33 @@
 
 [**Open in English**](https://ahmetozkanio.github.io/anons/?lang=en) · [**Türkçe aç**](https://ahmetozkanio.github.io/anons/?lang=tr) · [Türkçe kullanım](#türkçe-kullanım) · [MIT](LICENSE)
 
-Anons plays scheduled in-store announcements over music from another browser tab. The track keeps playing quietly under the announcement and returns to its previous level when the message ends. Everything runs from [one HTML file](index.html). No account, API key or build step is required.
+Anons plays scheduled in-store announcements over music from another browser tab. The track keeps playing quietly under the announcement and returns to its previous level when the message ends. The app runs in your browser. Serve this directory over HTTP on localhost or over HTTPS. No account, API key or build step is required.
+
+The three ready-to-play campaigns use F2 in Turkish and English. For custom text, install the optional 108 MB Supertonic voice pack or pick a device voice. No installation is needed to try the examples.
+
+Üç örnek kampanyayı Türkçe veya İngilizce F2 sesiyle hemen dinleyebilirsiniz. Kendi metninizi F2 ile okutmak için isteğe bağlı 108 MB Supertonic paketini kurun. Dilerseniz bir cihaz sesi de seçebilirsiniz.
+
+Use **How to use** in the header for the seven-step guide. Türkçe adımlar için üst çubuktan **Nasıl kullanılır?** düğmesine basın.
+
+### AI voices
+
+1. Select **AI voice → Voice models**. Listen to the AI-generated samples, then choose **Install pack** or **Choose ZIP**. No campaign text is sent to the model host.
+2. Enter your text and choose a language, preset and pace. Click **Create audio**, then **Preview** and **Save**. Use **Save WAV** to download the recording. Changing text, language, voice or pace requires a new recording.
+3. **Manage** can export or remove the pack. Import the exported ZIP in another browser. Removing the pack keeps saved WAVs. Clearing site data deletes the pack and campaigns.
+
+### AI sesleri
+
+1. [Anons’ta](https://ahmetozkanio.github.io/anons/?lang=tr) **AI ses → Ses modelleri** bölümünü açın. Yapay zekâ ile üretilen örnekleri dinleyin. **Paketi kur** veya **ZIP seç** ile kurulumu tamamlayın.
+2. Metni, dili, sesi ve okuma hızını seçin. **Ses oluştur → Ön dinle → Kaydet** adımlarını izleyin. Oluşturulan WAV dosyası her tekrarda yeniden kullanılır. Metin, dil, ses veya hız değişirse sesi yeniden oluşturun.
+3. **Yönet** üzerinden ZIP paketini dışa aktarabilir ve başka tarayıcıya taşıyabilirsiniz. Paketi kaldırmak kayıtlı anonsları silmez. Site verilerini temizlemek hem modeli hem kampanyaları siler.
+
+### Models and third-party components
+
+Only the [Supertonic 3 INT8 Quality snapshot](https://huggingface.co/askurios8/supertonic-3-int8/tree/95618f5d61cef4923c3b802a332fd603723718f7) is supported. The 108 MB package contains LICENSE, onnx/ and voice_styles/ at the ZIP root. Files are verified against [manifest.json](manifest.json) using SHA-256. Local previews can serve a preassembled, ignored `packs/supertonic-3-int8.zip`. Otherwise installation fetches the pinned files from Hugging Face. The worker loads ONNX Runtime Web in single-threaded WebAssembly mode. It requires a modern browser with WebAssembly SIMD, module workers, Web Crypto and IndexedDB. On GitHub Pages and localhost, a service worker caches the app and voice engine separately from the model. After **Voice engine ready offline** appears, the installed AI voice runs even if the local server stops. Load the site online for initial setup, a different browser or after clearing site data. Use the same origin and port. The service worker does not cache music streams or the model ZIP.
+
+GitHub Pages ve yerel sürümde **Ses motoru çevrimdışı kullanıma hazır** yazısını gördüğünüzde kurulu paketle sunucu kapalıyken de ses üretebilirsiniz. İlk kurulumda, başka bir tarayıcıda veya site verilerini temizledikten sonra siteye bağlıyken kurulumu tamamlayın. Aynı adres ve bağlantı noktasını kullanın.
+
+Supertonic 3 © Supertone Inc., quantized by askurios8. The model and derivatives are subject to the [OpenRAIL-M license](licenses/supertonic-model.txt), including paragraph 5 and Attachment A. Inform listeners that the audio is AI-generated. Dinleyicilere sesin yapay zekâ ile üretildiğini belirtin. The samples under samples/ are synthetic. Separate notices cover the [adapted Supertonic browser code](licenses/supertonic-code.txt), [ONNX Runtime Web 1.22.0](licenses/onnxruntime.txt) and [fflate 0.8.2](licenses/fflate.txt).
 
 ## Quick start
 
@@ -29,9 +55,10 @@ Anons plays the first eligible campaign immediately. It checks each campaign's d
 
 ### Audio and storage
 
-- **Speech** uses Turkish or English voices exposed by the browser. The reading styles change speed and pitch. Voice quality and offline availability depend on your device and speech provider. Some voices process text remotely.
+- **Speech** plays the three unedited examples from bundled AI recordings in the selected language, even without the voice pack. The examples follow the interface language. Your own text is never translated automatically. F2 is the default female voice in Text and AI voice. Editing the text and pressing Preview in Text mode generates new speech with the installed pack. Without the pack, install it or select a device voice explicitly. The reading styles change speed and pitch. Voice quality and offline availability depend on your device and speech provider. Some voices process text remotely.
 - **Recordings** can be MP3, WAV or M4A files up to 25 MB each, subject to browser codec support.
 - **Music ducking** requires a browser that supports tab audio sharing and `suppressLocalAudioPlayback`. Web Audio controls the selected tab's audio. An 80% reduction gives a gain of 0.2 during announcements. The system volume stays under your control.
+- **Automatic volume balancing** is on by default. Connect a music tab, play music for a few seconds and choose a maximum in **Broadcast settings**. Anons samples the incoming signal before ducking. A rolling 10-second RMS estimate excludes silence and caps short bursts. The target is 3 dB above the original music, subject to the volume slider and peak limits. Gain stays fixed during each announcement. Silence holds the last reading or uses a quiet starting level. AI clips and decodable recordings up to 120 seconds are measured. Device speech and longer or unmeasurable clips use an estimate. With no tab connected or with balancing off the slider sets a fixed volume. Check the mix with **Preview**. The meter cannot measure loudness in the room.
 - **Storage** uses IndexedDB in the current browser profile and site origin. Clearing site data removes saved campaigns and audio. Reloading the page ends the broadcast and disconnects the music tab.
 
 Tab capture is experimental. Use localhost or HTTPS. If the picker does not offer tab audio, you can still preview and schedule announcements independently. Sleeping the device or suspending the tab can delay playback.
@@ -52,20 +79,21 @@ Anons, mağazada başka bir tarayıcı sekmesinden çalan müziğin sesini kampa
 
 - **Sırayla tekrarla** açıkken üç uygun kampanya 15 dakika arayla 10.00, 10.15 ve 10.30'da çalar. 10.45'te sıra ilk kampanyaya döner. Sırayı oklarla veya sürükleyerek değiştirin. **Yalnızca bir kez çal** seçeneği başarılı yayından sonra kampanyayı kapatır. Ön dinleme bu hakkı kullanmaz.
 - **Müzik seviyesi** seçilen sekmeden gelen sese göre ayarlanır. Örneğin %80 kısma, gelen ses sinyalini beşte birine indirir. Bilgisayarın ses ayarı değişmez. Sekme sesi paylaşımı desteklenmiyorsa anonsları tek başına yayınlayabilirsiniz.
-- **Seslendirme** tarayıcının sunduğu sesleri kullanır. Bazı sesler metni çevrimiçi işler. Tarayıcınızın desteklediği MP3, WAV veya M4A kayıtlarını kullanabilirsiniz. Dosya başına sınır 25 MB.
+- **Otomatik ses dengeleme** varsayılan olarak açıktır. Müziği birkaç saniye çalın. **Yayın ayarları** bölümünde anons için üst sınırı seçin. Anons, müzik kısılmadan önceki son 10 saniyenin sinyalini ölçer. Sessiz bölümleri dışarıda tutar ve kısa süreli yükselmelerin etkisini azaltır. Hedef, sınırlar elverdiği ölçüde müziğin 3 dB üzeridir. Konuşma sırasında seviye değişmez. Sessizlikte son ölçüm korunur. İlk ölçüm yoksa düşük bir değer kullanılır. AI sesleri ve iki dakikaya kadar çözülebilen kayıtlar ölçülür. Diğer kayıtlarda ve cihaz seslerinde tahmin yapılır. Sekme bağlı değilse veya dengeleme kapalıysa sürgü sabit seviyeyi belirler. Mağazadaki gerçek ses şiddeti ölçülemediği için **Ön dinle** ile kontrol edin.
+- **Metin** modunda üç örneğin Türkçe ve İngilizce hazır AI kayıtları vardır. Örnekler arayüz diline uyar ve model indirmeden oynatılır. Kendi metniniz otomatik çevrilmez. Metin ve AI ses için varsayılan kadın sesi F2’dir. Metin modunda değişiklikten sonra Ön dinle’ye basınca kurulu paketle yeni ses üretilir. Paket yoksa kurun veya listeden bir cihaz sesi seçin. Bazı sesler metni çevrimiçi işler. Tarayıcınızın desteklediği MP3, WAV veya M4A kayıtlarını kullanabilirsiniz. Dosya başına sınır 25 MB.
 - **Kayıtlar** tarayıcının IndexedDB alanında tutulur. Yerel sürüm ve GitHub Pages ayrı depolama alanları kullanır. Site verilerini silmek kayıtları da siler. Sayfayı yenilemek yayını ve müzik bağlantısını sonlandırır. İki sekmeyi açık, bilgisayarı uyanık tutun.
 
 ## Run locally / Yerel çalıştırma
 
-Run this command in the project directory with Python 3, then open [localhost](http://127.0.0.1:8000/). Sekme sesi paylaşımı için uygulamayı localhost veya HTTPS üzerinden açın.
+Run this command in the project directory with Python 3, then open [localhost](http://127.0.0.1:8137/?lang=tr). Sekme sesi paylaşımı için uygulamayı localhost veya HTTPS üzerinden açın.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 -m http.server 8137 --bind 127.0.0.1
 ```
 
 ## Contributing
 
-Edit [index.html](index.html) directly. For playback changes, test a spoken message and an uploaded recording, cancel a preview mid-message and verify that the music returns. Reload the page to check saved campaigns. Include the browser, operating system and steps to reproduce any audio issue in your report.
+No build step is needed. Run `node --test tests/*.cjs` and open [tests/audio.html](tests/audio.html) on your local server for silent audio checks. For playback changes, test a spoken message and an uploaded recording, cancel a preview mid-message and verify that the music returns. Reload the page to check saved campaigns. Include the browser, operating system and steps to reproduce any audio issue in your report.
 
 ## License
 

@@ -1115,6 +1115,7 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="./studio.css" />
   </head>
   <body>
     <header>
@@ -1123,10 +1124,28 @@
           <span class="mark"><i></i><i></i><i></i><i></i><i></i></span>Anons
         </div>
         <div class="actions">
+          <button id="help" aria-haspopup="dialog" aria-controls="guide" data-aria="help" data-title="help">
+            <span data-icon="help"></span><span data-t="help"></span>
+          </button>
           <div class="languages" role="group" data-aria="interface">
             <button id="tr" lang="tr" title="Türkçe">TR</button
             ><button id="en" lang="en" title="English">EN</button>
           </div>
+          <a
+            class="square outlined"
+            id="github"
+            href="https://github.com/ahmetozkanio/anons"
+            aria-label="GitHub"
+            title="GitHub · ahmetozkanio/anons"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+          </a>
           <button id="theme" class="outlined square"></button>
           <div class="divider"></div>
           <button id="connect" class="outlined">
@@ -1202,7 +1221,10 @@
             <div class="seg">
               <button type="button" id="textTab">
                 <span data-icon="text"></span><span data-t="text">Metin</span></button
-              ><button type="button" id="audioTab">
+              ><button type="button" id="aiTab">
+                <span data-icon="sound"></span><span data-t="ai"></span>
+              </button>
+              <button type="button" id="audioTab">
                 <span data-icon="upload"></span><span data-t="audio">Ses dosyası</span>
               </button>
             </div>
@@ -1229,12 +1251,17 @@
                     <option value="tr">Türkçe</option>
                     <option value="en">English</option>
                   </select></label
-                ><label
+                >
+                <label id="aiVoiceLabel" hidden
+                  ><span data-t="voice"></span
+                  ><select id="aiVoice"></select
+                ></label>
+                <label id="systemVoiceLabel"
                   ><span data-t="voice">Ses</span
                   ><select id="voice"></select
                 ></label>
                 <label
-                  ><span data-t="style">Okuma tarzı</span
+                  ><span id="styleLabel" data-t="style">Okuma tarzı</span
                   ><select id="style">
                     <option value="normal" data-t="normal">Dengeli</option>
                     <option value="warm" data-t="warm">Sıcak</option>
@@ -1242,6 +1269,25 @@
                   </select></label
                 >
               </div>
+              <div id="studio" hidden>
+                <div class="studioHeading">
+                  <span class="studioTitle"><span data-icon="sound"></span> Supertonic 3</span
+                  ><button type="button" class="plain violet" id="manage"></button>
+                </div>
+                <div id="modelState"></div>
+                <div class="studioActions">
+                  <span id="renderStatus" role="status"></span>
+                  <button
+                    type="button"
+                    id="downloadWav"
+                    class="plain violet"
+                    data-t="downloadWav"
+                    hidden
+                  ></button>
+                  <button type="button" id="createVoice" class="primary"></button>
+                </div>
+              </div>
+              <p class="hint" id="aiNotice" hidden data-t="aiNotice"></p>
               <p class="hint" id="voiceHint" hidden>
                 <span data-t="noVoice"
                   >Bu dilde ses bulunamadı. Cihazınıza bir ses ekleyin veya kayıt yükleyin.</span
@@ -1288,9 +1334,86 @@
         ><a href="https://github.com/ahmetozkanio/anons" target="_blank" rel="noopener">GitHub</a>
       </footer>
     </main>
-    <dialog id="config">
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="guideHead">
+        <div class="modelRow">
+          <h2 id="guideTitle" data-t="help"></h2>
+          <button class="icon" data-close data-aria="close" autofocus><span data-icon="close"></span></button>
+        </div>
+        <p class="hint" data-t="guideIntro"></p>
+      </div>
+      <div id="guideSteps"></div>
+      <div class="guideFoot">
+        <button id="guidePrev" class="plain violet" data-t="guideBack"></button>
+        <span class="hint" id="guideNumber" role="status"></span>
+        <button id="guideNext" class="primary"></button>
+      </div>
+    </dialog>
+    <dialog id="models" aria-labelledby="modelTitle">
+      <div class="modelRow">
+        <h2 data-t="models" id="modelTitle"></h2>
+        <button class="icon" data-close data-aria="close">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modelBlock">
+        <div class="modelRow">
+          <span class="modelName">Supertonic 3</span><span class="modelBadge">INT8 · 108 MB</span>
+        </div>
+        <p class="hint" data-t="modelIntro"></p>
+        <p class="hint" data-t="tryVoice"></p>
+        <div class="tryVoices">
+          <button class="outlined" data-sample="tr-0" aria-pressed="false">
+            <span data-icon="play"></span>TR · F2
+          </button>
+          <button class="outlined" data-sample="M1" aria-pressed="false">
+            <span data-icon="play"></span>TR · M1
+          </button>
+          <button class="outlined" data-sample="en-0" aria-pressed="false">
+            <span data-icon="play"></span>EN · F2
+          </button>
+        </div>
+      </div>
+      <p id="modelInfo" class="hint"></p>
+      <div class="modelTools">
+        <button class="primary" id="install" data-t="install"></button>
+        <button class="outlined" id="importPack">
+          <span data-icon="upload"></span><span data-t="importPack"></span>
+        </button>
+        <input type="file" hidden id="packFile" accept=".zip,application/zip" />
+        <button class="outlined" id="exportPack" data-t="exportPack" hidden></button>
+        <button class="outlined" id="removePack" data-t="removePack" hidden></button>
+      </div>
+      <progress id="modelBar" data-aria="downloading" hidden></progress>
+      <div class="modelRow">
+        <span id="modelProgress" role="status"></span
+        ><button hidden class="plain violet" id="cancelWork" data-t="modelCancel"></button>
+      </div>
+      <div class="terms">
+        <p class="hint" data-t="terms"></p>
+        <p class="hint">
+          <a href="./licenses/supertonic-model.txt" target="_blank" rel="noopener">OpenRAIL-M</a> ·
+          <a
+            href="https://huggingface.co/askurios8/supertonic-3-int8"
+            target="_blank"
+            rel="noopener"
+            data-t="sourceLink"
+          ></a>
+        </p>
+      </div>
+    </dialog>
+    <dialog id="config" aria-labelledby="settingsTitle">
       <form id="configForm">
-        <h2><span data-t="settings">Yayın ayarları</span></h2>
+        <h2 id="settingsTitle"><span data-t="settings">Yayın ayarları</span></h2>
         <label
           ><span data-t="interval">Anonslar arası süre (dakika)</span
           ><input required id="interval" type="number" min="1" max="1440"
@@ -1306,16 +1429,25 @@
           aria-label="Müziği kısma oranı"
           data-aria="duck"
         />
-        <label class="checks"
-          ><span data-t="volume">Anons ses seviyesi</span><output id="level"></output></label
+        <div class="balanceBox">
+          <label class="balanceSwitch">
+            <span data-t="autoBalance">Otomatik ses dengeleme</span>
+            <input type="checkbox" role="switch" id="autoBalance" aria-describedby="balanceHelp" />
+          </label>
+          <p class="hint" id="balanceHelp"></p>
+          <div id="balanceStatus" hidden>
+            <span id="balanceState"></span><meter id="meter" min="0" max="1" aria-hidden="true"></meter>
+          </div>
+        </div>
+        <label class="checks" for="volume"
+          ><span id="volumeLabel">Anons ses seviyesi</span><output id="level"></output></label
         ><input
           type="range"
           id="volume"
           min="5"
           max="100"
           step="5"
-          aria-label="Anons ses seviyesi"
-          data-aria="volume"
+          aria-labelledby="volumeLabel"
         />
         <p class="hint">
           <span data-t="timing"
@@ -1385,6 +1517,8 @@
       "use strict";
       const $ = (id) => document.getElementById(id);
       const icons = {
+        help: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.3 2.7Q12 12.3 12 14M12 17v.1",
+        close: "M6 6l12 12M18 6 6 18",
         sun: "M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
         moon: "M20.4 14.3A9 9 0 0 1 9.7 3.6a9 9 0 1 0 10.7 10.7Z",
         play: "M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z",
@@ -1542,8 +1676,20 @@
           en: "Upbeat",
         },
         noVoice: {
-          tr: "Bu dilde ses bulunamadı. Cihazınıza bir ses ekleyin veya kayıt yükleyin.",
-          en: "No voice found for this language. Install one on your device or upload a recording.",
+          tr: "F2 için ses paketini kurun veya listeden bir cihaz sesi seçin.",
+          en: "Install the voice pack for F2 or choose a device voice from the list.",
+        },
+        readyExample: {
+          tr: "Hazır kayıt",
+          en: "Sample recording",
+        },
+        textVoiceHelp: {
+          tr: "Ön dinle’ye bastığınızda F2 yeni metni seslendirir. İlk okuma birkaç saniye sürebilir.",
+          en: "Press Preview to hear F2 read your edits. The first preview may take a few seconds.",
+        },
+        preparingVoice: {
+          tr: "Anons hazırlanıyor",
+          en: "Preparing announcement",
         },
         choose: {
           tr: "Ses dosyası seçin",
@@ -1601,6 +1747,23 @@
           tr: "Anons ses seviyesi",
           en: "Announcement volume",
         },
+        autoBalance: { tr: "Otomatik ses dengeleme", en: "Automatic volume balancing" },
+        volumeLimit: { tr: "En yüksek anons seviyesi", en: "Maximum announcement volume" },
+        autoHelp: {
+          tr: "Anons sesi, müziğin son 10 saniyesine göre ayarlanır. Seçtiğiniz sınır aşılmaz.",
+          en: "The announcement follows the last 10 seconds of music, up to the limit you set.",
+        },
+        autoWaiting: {
+          tr: "Müzik sekmesini bağladığınızda dengeleme başlar. Şimdilik aşağıdaki seviye kullanılır.",
+          en: "Connect a music tab to start balancing. Until then, announcements use the level below.",
+        },
+        manualHelp: {
+          tr: "Her anons aşağıda seçtiğiniz sabit seviyede çalar.",
+          en: "All announcements use the fixed volume below.",
+        },
+        levelQuiet: { tr: "Müzik bekleniyor", en: "Waiting for music" },
+        levelHold: { tr: "Son seviye korunuyor", en: "Holding last level" },
+        levelLive: { tr: "Müzik ölçülüyor", en: "Measuring music" },
         timing: {
           tr: "İlk anons yayını başlattığınızda çalar. Sonraki anonslar seçtiğiniz aralıklarla sırayla çalar. Yayın boyunca bu sekmeyi açık tutun.",
           en: "The first eligible announcement plays when you start. The queue then follows your interval. Keep this tab open during the broadcast.",
@@ -1674,8 +1837,8 @@
           en: "Interface language",
         },
         default: {
-          tr: "Cihaz varsayılanı",
-          en: "Device default",
+          tr: "F2 · Kadın",
+          en: "F2 · Female",
         },
         removeDates: {
           tr: "Tarihleri kaldır",
@@ -1898,9 +2061,15 @@
         languageButtons.forEach((code) => $(code).setAttribute("aria-pressed", code === language));
         $("linkText").textContent = t(stream ? "disconnect" : "connect");
         applyTheme(preference("theme", systemDark.matches ? "dark" : "light"));
+        updateStudio();
       }
       function chooseLanguage(code) {
         if (language === code) return;
+        if (busy?.preview) stopAudio();
+        const previous = entries.find(entry => entry.id === selection);
+        const match = exampleFor($("copy").value);
+        const syncExample = previous?.sample != null && mode === "text" &&
+          match?.index === previous.sample && $("name").value.trim() === examples[match.code][match.index][0];
         language = code;
         remember("language", language);
         const url = new URL(location.href);
@@ -1910,9 +2079,16 @@
         report("");
         for (const entry of entries) translateExample(entry);
         const current = entries.find((entry) => entry.id === selection);
-        if (!dirty && current?.sample != null) {
+        if (!dirty && current?.sample != null && current.mode === "text") {
           loadEditor(current);
           return;
+        }
+        if (syncExample) {
+          $("name").value = current.name;
+          $("copy").value = current.copy;
+          $("speech").value = current.speech;
+          preferredVoice = "";
+          count();
         }
         if (!dirty && !current) $("speech").value = code;
         $("editTitle").textContent = t(current ? "edit" : "new");
@@ -1964,9 +2140,9 @@
         ],
       };
       function translateExample(entry) {
-        if (entry.sample == null) return;
+        if (entry.sample == null || entry.mode !== "text") return;
         const [name, copy] = examples[language][entry.sample];
-        Object.assign(entry, { name, copy, speech: language });
+        Object.assign(entry, { name, copy, speech: language, voice: "" });
       }
       function makeEntry(name = "", copy = "", style = "normal") {
         return {
@@ -1986,7 +2162,7 @@
         };
       }
       let entries = examples[language].map((values, sample) => ({ ...makeEntry(...values), sample }));
-      let settings = { interval: 15, duck: 80, volume: 80, repeat: true };
+      let settings = { interval: 15, duck: 80, volume: 80, repeat: true, autoBalance: true };
       let db,
         selection = "",
         mode = "text",
@@ -1999,7 +2175,8 @@
         busy = null,
         stream = null,
         ctx,
-        musicGain;
+        musicGain,
+        musicMeter;
       const synth = window.speechSynthesis;
       function storeData() {
         if (!db) return report(t("temporary"), true);
@@ -2022,6 +2199,13 @@
       }
       let preferredVoice = "";
       const fields = ["speech", "name", "copy", "style", "from", "to", "dateFrom", "dateTo"];
+    </script>
+    <script src="./balance.js"></script>
+    <script src="./speech.js"></script>
+    <script src="./studio.js"></script>
+    <script src="./guide.js"></script>
+    <script>
+      "use strict";
       document.body.inert = true;
       function storageFailed() {
         init();
@@ -2035,7 +2219,10 @@
           db = open.result;
           const read = db.transaction("local").objectStore("local").get("panel");
           read.onsuccess = () => {
-            if (read.result) ({ entries, settings } = read.result);
+            if (read.result) {
+              entries = read.result.entries;
+              Object.assign(settings, read.result.settings);
+            }
             init();
           };
           read.onerror = storageFailed;
@@ -2049,9 +2236,22 @@
         );
       }
 
-      $("speech").onchange = () => refreshVoices("");
+      $("speech").onchange = () => {
+        if (busy?.preview) stopAudio();
+        const original = entries.find(entry => entry.id === selection);
+        const match = exampleFor($("copy").value);
+        if (mode === "text" && original?.sample != null && match?.index === original.sample) {
+          const [title, text] = examples[$("speech").value][match.index];
+          if ($("name").value === examples[match.code][match.index][0]) $("name").value = title;
+          $("copy").value = text;
+          count();
+        }
+        report("");
+        refreshVoices("");
+      };
       $("voice").onchange = () => {
         preferredVoice = $("voice").value;
+        updateStudio();
       };
       function refreshVoices(preferred = preferredVoice) {
         preferredVoice = preferred;
@@ -2059,13 +2259,21 @@
         $("voice").replaceChildren(new Option(t("default"), ""));
         for (const voice of spokenVoices) $("voice").add(new Option(voice.name, voice.voiceURI));
         if (spokenVoices.some((v) => v.voiceURI === preferred)) $("voice").value = preferred;
-        $("voiceHint").hidden = spokenVoices.length > 0;
+        updateStudio();
       }
       synth?.addEventListener("voiceschanged", () => refreshVoices());
       function fieldMode(value) {
+        if (workType === "create" && value !== "ai") cancelJob();
+        if (mode !== value) {
+          if (busy?.preview) stopAudio();
+          report("");
+        }
         mode = value;
-        for (const kind of ["audio", "text"]) {
-          $(kind + "Fields").hidden = mode !== kind;
+        $("textFields").hidden = mode === "audio";
+        $("audioFields").hidden = mode !== "audio";
+        $("aiNotice").hidden = mode !== "ai";
+        updateStudio();
+        for (const kind of ["audio", "text", "ai"]) {
           $(kind + "Tab").classList.toggle("selected", mode === kind);
           $(kind + "Tab").setAttribute("aria-pressed", mode === kind);
         }
@@ -2084,7 +2292,11 @@
         fields.forEach((key) => ($(key).value = item[key]));
         $("once").checked = item.once;
         $("file").value = "";
-        fileBlob = item.blob;
+        if (workType === "create") cancelJob();
+        fileBlob = item.mode === "audio" ? item.blob : null;
+        $("aiVoice").value = item.aiVoice || defaultVoice;
+        setGenerated(item);
+        if (!modelChecked && !workType) runJob("status");
         $("filename").textContent = fileBlob?.name || t("choose");
         refreshVoices(item.voice);
         showDates(item.dateFrom || item.dateTo);
@@ -2152,9 +2364,24 @@
         };
         fields.forEach((key) => (item[key] = $(key).value.trim()));
         if (mode === "audio") item.blob = fileBlob;
+        if (mode === "ai") {
+          item.aiVoice = $("aiVoice").value;
+          if (generation?.key === audioKey(item)) item.blob = generation.blob;
+        }
         return item;
       }
       function validSource(item) {
+        if (item.mode === "ai" && !item.blob) {
+          report(t(item.copy ? "missingWav" : "needText"), true);
+          if (!item.copy) $("copy").focus();
+          return false;
+        }
+        if (item.mode === "text" && item.copy && !preparedClip(item) && modelChecked && !packReady &&
+            !matchingVoice(synth?.getVoices() || [], item.speech, item.voice)) {
+          report(t("noVoice"), true);
+          openModels();
+          return false;
+        }
         if (item.mode === "text" ? item.copy : item.blob) return true;
         report(item.mode === "text" ? t("needText") : t("needFile"), true);
         return false;
@@ -2167,6 +2394,11 @@
         if (item.dateFrom && item.dateTo && item.dateFrom > item.dateTo)
           return report(t("invalidRange"), true);
         const index = entries.findIndex((e) => e.id === selection);
+        const previous = entries[index];
+        if (previous?.sample != null && item.mode === "text" && !item.voice &&
+            item.copy === previous.copy && item.name === previous.name && item.speech === previous.speech) {
+          item.sample = previous.sample;
+        }
         if (index < 0) entries.push(item);
         else entries[index] = item;
         report(t("saved"));
@@ -2212,8 +2444,21 @@
         count();
         dirty = true;
         $("compose").close();
+        if (workType === "create") cancelJob();
+        updateStudio();
       };
+      function showBalanceStatus() {
+        const history = musicMeter?.history;
+        $("balanceStatus").hidden = !history || !$("autoBalance").checked;
+        if ($("balanceStatus").hidden) return;
+        $("balanceState").textContent = t(!history.silent ? "levelLive" : history.last === null ? "levelQuiet" : "levelHold");
+        $("meter").value = history.silent ? 0 : Math.max(0, 1 + Math.log10(history.last) / 3);
+      }
       function outputs() {
+        const auto = $("autoBalance").checked;
+        $("volumeLabel").textContent = t(auto ? "volumeLimit" : "volume");
+        $("balanceHelp").textContent = t(!auto ? "manualHelp" : musicMeter ? "autoHelp" : "autoWaiting");
+        showBalanceStatus();
         $("amount").value = new Intl.NumberFormat(language, { style: "percent" }).format(
           $("duck").value / 100,
         );
@@ -2223,6 +2468,7 @@
       }
       $("settings").onclick = $("intervalButton").onclick = () => {
         for (const key of ["interval", "duck", "volume"]) $(key).value = settings[key];
+        $("autoBalance").checked = settings.autoBalance;
         outputs();
         $("config").showModal();
       };
@@ -2230,6 +2476,7 @@
       $("configForm").onsubmit = (event) => {
         event.preventDefault();
         const old = settings.interval;
+        settings.autoBalance = $("autoBalance").checked;
         for (const key of ["interval", "duck", "volume"]) settings[key] = Number($(key).value);
         if (running && old !== settings.interval) nextAt = Date.now() + settings.interval * 60000;
         $("config").close();
@@ -2279,7 +2526,7 @@
           const playing = busy?.id === item.id;
           row.innerHTML = `<span class="grip" draggable="true" title="${t("drag")}">${icon("grip")}</span>
       <button class="listen">${icon(playing ? "stop" : "play", 17)}</button>
-      <button class="item"><strong></strong><span class="meta">${icon(item.mode === "text" ? "text" : "sound")}${item.mode === "text" ? t("text") : t("recording")} · ${icon("clock")}${hours}${item.once ? " · " + t("oneTime") : ""}</span></button>
+      <button class="item"><strong></strong><span class="meta">${icon(item.mode === "text" ? "text" : "sound")}${item.mode === "ai" ? t("ai") + " · " + item.aiVoice : item.mode === "text" ? t("text") : t("recording")} · ${icon("clock")}${hours}${item.once ? " · " + t("oneTime") : ""}</span></button>
       <button class="switch" role="switch" aria-checked="${item.enabled}"></button>
       <div class="sort"><button title="${t("up")}" aria-label="${t("up")}">${icon("up", 16)}</button><button title="${t("down")}" aria-label="${t("down")}">${icon("down", 16)}</button></div>`;
           row.querySelector("strong").textContent = item.name;
@@ -2317,7 +2564,7 @@
 
       function updatePlayer() {
         const next = upcoming(new Date(running ? Math.max(Date.now(), nextAt) : Date.now()));
-        $("status").textContent = busy?.preview ? t("previewing") : running ? t("live") : t("standby");
+        $("status").textContent = busy?.preparing ? t("preparingVoice") : busy?.preview ? t("previewing") : running ? t("live") : t("standby");
         $("current").textContent = busy?.name || t("broadcast");
         $("next").textContent = next?.name || t("none");
         $("lead").textContent = next ? t("next") : "";
@@ -2344,6 +2591,9 @@
       function disconnect() {
         stream?.getTracks().forEach((t) => t.stop());
         stream = null;
+        musicMeter?.stop();
+        musicMeter = null;
+        if ($("config").open) outputs();
         musicGain?.disconnect();
         musicGain = null;
         ctx?.close().catch(() => {});
@@ -2387,7 +2637,11 @@
           const src = ctx.createMediaStreamSource(new MediaStream([track]));
           musicGain = ctx.createGain();
           src.connect(musicGain).connect(ctx.destination);
-          if (busy) musicLevel(1 - settings.duck / 100);
+          musicMeter = Balance.watch(ctx, src);
+          if (busy && !busy.preparing) {
+            if (settings.autoBalance) busy.history = musicMeter.history;
+            musicLevel(1 - settings.duck / 100);
+          }
           video.enabled = false;
           const connected = stream;
           for (const t of connected.getTracks())
@@ -2421,9 +2675,13 @@
         clearTimeout(task.delay);
         clearTimeout(task.limit);
         if (task.audio) {
-          task.audio.pause();
-          URL.revokeObjectURL(task.audio.src);
+          const audio = task.audio;
+          audio.pause();
+          URL.revokeObjectURL(audio.src);
+          audio.removeAttribute("src");
+          audio.load();
         }
+        task.cancelNarration?.();
         if (task.utterance) synth.cancel();
         musicLevel(1);
         if (!task.preview && success) {
@@ -2444,39 +2702,93 @@
       function stopAudio() {
         if (busy) finish(busy);
       }
-      function play(item, isPreview) {
+      function voiceVolume(voice) {
+        return Balance.volume(settings.volume / 100, settings.autoBalance && musicMeter?.history, voice);
+      }
+      async function play(item, isPreview) {
+        stopSample();
         const task = { id: item.id, preview: isPreview, name: item.name || t("previewing"), once: item.once };
         busy = task;
-        const fail = () => finish(task, false, item.mode === "text" ? t("ttsError") : t("fileError"));
+        const fail = () => finish(task, false, t(task.utterance ? "ttsError" : "fileError"));
+        let blob = item.blob;
         if (item.mode === "text") {
-          if (!synth || !window.SpeechSynthesisUtterance) return fail();
-          const u = new SpeechSynthesisUtterance(spokenText(item.copy, item.speech));
-          const voices = voicesFor(item.speech);
-          u.voice = voices.find((v) => v.voiceURI === item.voice) || voices[0] || null;
-          u.lang = u.voice?.lang || (item.speech === "en" ? "en-US" : "tr-TR");
-          u.volume = settings.volume / 100;
-          u.rate = { normal: 1, warm: 0.93, bright: 1.07 }[item.style];
-          u.pitch = { normal: 1, warm: 0.96, bright: 1.09 }[item.style];
-          u.onend = () => finish(task, true);
-          u.onerror = fail;
-          task.utterance = u;
-        } else {
-          const audio = new Audio(URL.createObjectURL(item.blob));
-          audio.volume = settings.volume / 100;
-          audio.onended = () => finish(task, true);
-          audio.onerror = fail;
-          task.audio = audio;
+          const clip = preparedClip(item);
+          const voice = matchingVoice(synth?.getVoices() || [], item.speech, item.voice);
+          if (clip || !voice || !window.SpeechSynthesisUtterance) {
+            task.preparing = true;
+            render();
+            const error = clip ? "fileError" : "engineError";
+            task.limit = setTimeout(() => finish(task, false, t(error)), clip ? 15000 : 150000);
+            try {
+              if (clip) {
+                const response = await fetch(clip);
+                if (!response.ok) throw Error("Missing example");
+                blob = await response.blob();
+              } else {
+                blob = await localNarration(task, item);
+              }
+            } catch (code) {
+              if (code === "noVoice" && task === busy) {
+                packReady = false;
+                updateStudio();
+              }
+              return finish(task, false, t(typeof code === "string" && messages[code] ? code : error));
+            } finally {
+              task.narrator?.terminate();
+              task.cancelNarration = null;
+              clearTimeout(task.limit);
+            }
+            if (busy !== task) return;
+            task.preparing = false;
+          } else {
+            const u = new SpeechSynthesisUtterance(spokenText(item.copy, item.speech));
+            u.voice = voice;
+            u.lang = voice.lang.replace("_", "-");
+            u.rate = { normal: 1, warm: 0.93, bright: 1.07 }[item.style];
+            u.pitch = { normal: 1, warm: 0.96, bright: 1.09 }[item.style];
+            u.onend = () => finish(task, true);
+            u.onerror = fail;
+            task.utterance = u;
+          }
         }
-        musicLevel(1 - settings.duck / 100);
+        if (!task.utterance) {
+          if (!blob?.size) return fail();
+          task.audio = new Audio(URL.createObjectURL(blob));
+          task.audio.preload = "auto";
+          task.audio.onended = () => finish(task, true);
+          task.audio.onerror = fail;
+        }
+        task.history = settings.autoBalance && musicMeter?.history;
+        task.ceiling = settings.volume / 100;
+        render();
         const begin = () => {
           if (task !== busy) return;
+          const volume = Balance.volume(task.ceiling, task.history, task.voice);
           task.limit = setTimeout(fail, task.audio ? 600000 : 150000);
-          if (task.audio) task.audio.play().catch(fail);
-          else synth.speak(task.utterance);
+          if (task.audio) {
+            task.audio.volume = volume;
+            task.audio.play().catch(fail);
+          } else {
+            task.utterance.volume = volume;
+            synth.speak(task.utterance);
+          }
         };
-        if (musicGain) task.delay = setTimeout(begin, 450);
-        else begin();
-        render();
+        const ready = (voice) => {
+          if (task !== busy) return;
+          clearTimeout(task.limit);
+          task.voice = voice;
+          musicLevel(1 - settings.duck / 100);
+          if (musicGain) task.delay = setTimeout(begin, 450);
+          else begin();
+        };
+        if (task.audio && task.history) {
+          task.limit = setTimeout(fail, 15000);
+          Balance.recording(blob, task.audio).then(ready).catch(() => {
+            if (task !== busy) return;
+            if (task.audio.error) return fail();
+            ready(null);
+          });
+        } else ready(null);
       }
       function preview(item) {
         if (busy && !busy.preview) return report(t("busy"));
@@ -2494,6 +2806,7 @@
         updatePlayer();
       }
       function tick() {
+        if ($("config").open) showBalanceStatus();
         if (running && !busy && Date.now() >= nextAt) {
           const item = upcoming();
           if (item) {

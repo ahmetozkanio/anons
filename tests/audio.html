@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<base href="../"><title>Anons audio checks</title>
+<button>Run silent checks</button>
+<pre id="results">No audio is sent to speakers.</pre>
+<script src="balance.js"></script>
+<script>
+const out = document.querySelector("pre");
+const log = text => out.textContent += "\n" + text;
+// Simulate tab audio using a MediaStream. Route the output into a silent sink.
+document.querySelector("button").onclick = async function () {
+  this.disabled = true;
+  const ctx = new AudioContext();
+  let meter;
+  try {
+    await ctx.resume();
+    const source = ctx.createOscillator();
+    const player = ctx.createGain();
+    const stream = ctx.createMediaStreamDestination();
+    source.connect(player).connect(stream);
+    const tab = ctx.createMediaStreamSource(stream.stream);
+    const duck = ctx.createGain();
+    const silent = ctx.createGain();
+    silent.gain.value = 0;
+    tab.connect(duck).connect(silent).connect(ctx.destination);
+    player.gain.value = Math.SQRT2 * 0.05;
+    meter = Balance.watch(ctx, tab);
+    source.start();
+    const delay = () => new Promise(resolve => setTimeout(resolve, 1900));
+    const check = (condition, msg) => {
+      if (!condition) throw new Error(msg);
+      log("PASS " + msg);
+    };
+    await delay();
+    const history = meter.history;
+    const first = history.last;
+    check(Math.abs(first - 0.05) < 0.002, "initial RMS " + first);
+    duck.gain.value = 0.2;
+    await delay();
+    check(Math.abs(history.last - first) < 0.002, "pre-duck RMS " + history.last);
+    const blob = await (await fetch("samples/M1.wav")).blob();
+    const audio = new Audio(URL.createObjectURL(blob));
+    const voice = await Balance.recording(blob, audio);
+    URL.revokeObjectURL(audio.src);
+    check(voice.rms > 0.08 && voice.peak > 0.6, "decoded voice RMS " + voice.rms);
+    const before = Balance.volume(0.8, history, voice);
+    player.gain.value *= 0.12;
+    await delay();
+    const after = Balance.volume(0.8, history, voice);
+    check(after < before * 0.16 && after > before * 0.10, "rapid volume drop " + before + " to " + after);
+    player.gain.value = 0;
+    await delay();
+    check(history.silent && history.last > 0, "hold during silence");
+    source.stop();
+    log("Done");
+  } catch (e) {
+    log("FAIL " + e.message);
+  } finally {
+    meter?.stop();
+    await ctx.close();
+    this.disabled = false;
+  }
+};
+</script>
