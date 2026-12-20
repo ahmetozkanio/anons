@@ -3,7 +3,7 @@ class LevelMeter extends AudioWorkletProcessor {
   frames = 0;
   energy = 0;
   process([channels]) {
-    if (!channels.length) return true;
+    if (!channels?.length) return true;
     const count = channels[0].length;
     let sum = 0;
     for (const channel of channels) {

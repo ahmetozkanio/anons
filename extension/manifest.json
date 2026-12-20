@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Anons — Original audio",
+  "version": "0.1.0",
+  "description": "Connect a music tab to Anons without recording or retransmitting its audio.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {"default_title": "Connect this music tab to Anons"},
+  "background": {"service_worker": "background.js"},
+  "content_scripts": [{
+    "matches": ["http://127.0.0.1/*", "http://localhost/*", "https://ahmetozkanio.github.io/anons/*"],
+    "js": ["bridge.js"]
+  }]
+}

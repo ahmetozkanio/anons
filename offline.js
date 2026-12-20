@@ -3,7 +3,7 @@ const cacheName = "anons-app-" + self.registration.scope;
 const index = new URL("./index.html", self.location).href;
 const files = [
   "index.html", "studio.css", "studio.js", "guide.js", "speech.js",
-  "balance.js", "level-meter.js", "voices.worker.mjs", "manifest.json",
+  "queue.js", "storage.js", "microphone.js", "balance.js", "music-output.js", "level-meter.js", "voices.worker.mjs", "manifest.json",
   "synthesis.mjs", "supertonic.mjs", "vendor/fflate.mjs", "vendor/ort.wasm.min.mjs",
   "vendor/ort-wasm-simd-threaded.mjs", "vendor/ort-wasm-simd-threaded.wasm",
   "samples/tr-0.wav", "samples/tr-1.wav", "samples/tr-2.wav",

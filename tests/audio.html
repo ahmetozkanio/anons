@@ -4,6 +4,7 @@
 <button>Run silent checks</button>
 <pre id="results">No audio is sent to speakers.</pre>
 <script src="balance.js"></script>
+<script src="music-output.js"></script>
 <script>
 const out = document.querySelector("pre");
 const log = text => out.textContent += "\n" + text;
@@ -11,20 +12,23 @@ const log = text => out.textContent += "\n" + text;
 document.querySelector("button").onclick = async function () {
   this.disabled = true;
   const ctx = new AudioContext();
-  let meter;
+  let meter, output, measurement;
   try {
     await ctx.resume();
     const source = ctx.createOscillator();
     const player = ctx.createGain();
     const stream = ctx.createMediaStreamDestination();
     source.connect(player).connect(stream);
-    const tab = ctx.createMediaStreamSource(stream.stream);
-    const duck = ctx.createGain();
-    const silent = ctx.createGain();
-    silent.gain.value = 0;
-    tab.connect(duck).connect(silent).connect(ctx.destination);
+    measurement = MusicOutput.measurementContext();
+    await measurement.resume();
+    const tab = measurement.createMediaStreamSource(stream.stream);
+    output = MusicOutput.create(stream.stream);
+    // Mute the HTML media element for a silent test. The volume property is
+    // still exercised, and the meter sees the unmodified stream.
+    output.audio.muted = true;
+    await output.start();
     player.gain.value = Math.SQRT2 * 0.05;
-    meter = Balance.watch(ctx, tab);
+    meter = Balance.watch(measurement, tab);
     source.start();
     const delay = () => new Promise(resolve => setTimeout(resolve, 1900));
     const check = (condition, msg) => {
@@ -35,9 +39,14 @@ document.querySelector("button").onclick = async function () {
     const history = meter.history;
     const first = history.last;
     check(Math.abs(first - 0.05) < 0.002, "initial RMS " + first);
-    duck.gain.value = 0.2;
+    output.setLevel(0.2);
+    await new Promise(resolve => setTimeout(resolve, 350));
+    check(Math.abs(output.audio.volume - 0.2) < 0.001, "native player ducking");
     await delay();
     check(Math.abs(history.last - first) < 0.002, "pre-duck RMS " + history.last);
+    output.setLevel(1);
+    await new Promise(resolve => setTimeout(resolve, 550));
+    check(output.audio.volume === 1, "native player restored");
     const blob = await (await fetch("samples/M1.wav")).blob();
     const audio = new Audio(URL.createObjectURL(blob));
     const voice = await Balance.recording(blob, audio);
@@ -56,7 +65,9 @@ document.querySelector("button").onclick = async function () {
   } catch (e) {
     log("FAIL " + e.message);
   } finally {
+    output?.stop();
     meter?.stop();
+    await measurement?.close();
     await ctx.close();
     this.disabled = false;
   }

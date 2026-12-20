@@ -1,0 +1,19 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anons • Referans ses</title>
+<style>body{font:16px/1.6 system-ui;max-width:640px;margin:50px auto;padding:0 20px;color-scheme:light dark}button{font:inherit;padding:12px 18px}p{color:GrayText}</style>
+<h1>Referans ses</h1><p>Bu sekme bilinen, düşük seviyeli stereo bir test sinyali üretir. Sol ve sağ kanalda farklı frekanslar bulunur. Normal müziğin yerine geçici olarak kullanın.</p><button id="start">Test sesini başlat</button><p id="status">Beklemede</p>
+<script>
+let audio;
+const button=document.getElementById("start"),status=document.getElementById("status");
+button.onclick=async()=>{
+ if(audio){await audio.close();audio=null;button.textContent="Test sesini başlat";status.textContent="Beklemede";return;}
+ audio=new AudioContext({sampleRate:48000,latencyHint:"playback"});
+ const buffer=audio.createBuffer(2,48000,48000);
+ for(let channel=0;channel<2;channel++){
+  const data=buffer.getChannelData(channel);
+  const freqs=channel===0?[250,1000,4000,8000]:[500,1500,6000,10000];
+  for(let i=0;i<data.length;i++)data[i]=freqs.reduce((sum,f)=>sum+0.035*Math.sin(2*Math.PI*f*i/48000),0);
+ }
+ const source=audio.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(audio.destination);
+ await audio.resume();source.start();button.textContent="Test sesini durdur";status.textContent="Stereo sinyal çalıyor · düşük seviye";
+};
+</script></html>

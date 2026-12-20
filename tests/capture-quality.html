@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anons · Ses kalitesi testi</title>
+<style>
+:root{color-scheme:light dark;font:15px/1.5 system-ui,sans-serif;background:Canvas;color:CanvasText}
+body{max-width:700px;margin:48px auto;padding:0 20px}
+h1{font-size:26px;letter-spacing:-.04em;margin:6px 0}p{margin:8px 0 18px;color:GrayText}
+a{color:inherit}section{border:1px solid color-mix(in srgb,CanvasText 17%,Canvas);border-radius:14px;padding:18px;margin:15px 0}h2{font-size:17px;margin:0 0 5px}
+button{font:inherit;padding:10px 15px;border-radius:9px;border:1px solid color-mix(in srgb,CanvasText 24%,Canvas);background:Canvas;color:CanvasText;cursor:pointer}
+button:hover{background:color-mix(in srgb,CanvasText 6%,Canvas)}button:disabled{opacity:.45;cursor:default}
+button.primary{background:#6750ba;color:white;border-color:#6750ba;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.status{font-weight:600;margin:16px 0 8px}pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;padding:12px;border-radius:8px;background:color-mix(in srgb,CanvasText 5%,Canvas)}
+label{display:flex;align-items:center;gap:8px;margin:12px 0}input[type=range]{width:160px}small{color:GrayText}
+</style>
+<main>
+<a href="../?lang=tr">← Anons</a>
+<h1>Müzik sesi neden boğuk geliyor?</h1>
+<p>Önce Anons’taki müzik bağlantısını kesin. Müzik başka bir sekmede çalarken aşağıdaki denemeleri sırayla yapın. Her paylaşımda müziğin çaldığı sekmeyi ve sekme sesini seçin. Mikrofon kullanılmaz.</p>
+<section>
+<h2>1. Normal müzik</h2>
+<p>Paylaşım kapalı. Orijinal sesi referans olarak dinleyin.</p>
+<button id="original">Paylaşımı kapat</button>
+</section>
+<section>
+<h2>2. Sadece sekme paylaşımı</h2>
+<p>Müzik hâlâ kendi sekmesinden çalar. Anons yakalanan sesi oynatmaz. Ses burada bozuluyorsa aktarım motorundan bağımsız bir sorun vardır.</p>
+<button id="passive">Orijinal ses açıkken paylaş</button>
+</section>
+<section>
+<h2>3. Sekme sesi aktarımı</h2>
+<p>Kaynak ses susturulur, yakalanan ses %100 düzeyinde tekrar oynatılır. Aynı paylaşımda iki oynatma yolunu karşılaştırabilirsiniz.</p>
+<div class="row">
+<button id="relay" class="primary">En sade ayarlarla paylaş</button>
+<button id="stereo">Stereo ve filtresiz iste</button>
+</div>
+<div class="row" style="margin-top:14px">
+<button id="native" disabled>Doğrudan medya oynatıcısı</button>
+<button id="web" disabled>Web Audio çıkışı</button>
+</div>
+<label>Aktarım seviyesi <input id="volume" type="range" min="0" max="100" value="100" disabled><output id="value">100%</output></label>
+</section>
+<section>
+<h2>4. Referans sinyal ile ölç</h2>
+<p><a href="reference-audio.html" target="_blank" rel="noopener">Referans ses sekmesini aç</a>, müziği durdurup test sesini başlat. Bu ekranda stereo paylaşım ile referans sekmesini seç. Ardından ölçümü başlat. Sonuç, yakalanan sinyaldeki düşük/yüksek frekansları ve stereo ayrımını karşılaştırır.</p>
+<button id="measure" disabled>Yakalanan sesi ölç</button>
+<pre id="result" hidden></pre>
+</section>
+<div class="status" id="status" role="status">Paylaşım kapalı.</div>
+<pre id="format" hidden></pre>
+<small>Bu ekran yalnızca tanılama içindir. Ses kaydedilmez, yüklenmez veya ağ üzerinden gönderilmez. Test bitince paylaşımı kapatın.</small>
+</main>
+<script src="../music-output.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let stream, audio, context, source, gain, releaseCapture, generation=0, suppressed=false;
+const startButtons=["original","passive","relay","stereo"];
+function controls(busy=false){
+  for(const id of startButtons) $(id).disabled=busy;
+  for(const id of ["native","web","volume"]) $(id).disabled=busy||!stream||!suppressed;
+  $("measure").disabled=busy||!stream;
+}
+function status(text){$("status").textContent=text;}
+function format(){
+  const track=stream?.getAudioTracks()[0]; $("format").hidden=!track;
+  if(!track)return;
+  const s=track.getSettings();
+  const data={source:s.suppressLocalAudioPlayback===true?"Susturulmuş":s.suppressLocalAudioPlayback===false?"Açık":"Bilinmiyor",channelCount:s.channelCount??"Bildirilmedi",sampleRate:s.sampleRate??"Bildirilmedi",echoCancellation:s.echoCancellation??"Bildirilmedi",noiseSuppression:s.noiseSuppression??"Bildirilmedi",autoGainControl:s.autoGainControl??"Bildirilmedi",outputSampleRate:context?.sampleRate??"—"};
+  $("format").textContent=JSON.stringify(data,null,2);
+}
+function stopOutput(){
+  if(audio){audio.pause();audio.srcObject=null;audio=null;}
+  if(source){source.disconnect();source=null;}
+  if(gain){gain.disconnect();gain=null;}
+  if(context){context.close().catch(()=>{});context=null;}
+}
+function stop(){
+  generation++;stopOutput();
+  stream?.getTracks().forEach(t=>t.stop());stream=null;suppressed=false;
+  releaseCapture?.();releaseCapture=null;
+  $("volume").value=100;$("value").value="100%";$("result").hidden=true;
+  format();controls();status("Paylaşım kapalı. Orijinal müzik çalıyor.");
+}
+function setVolume(){
+  const value=Number($("volume").value)/100;
+  $("value").value=Math.round(value*100)+"%";
+  if(audio)audio.volume=value;
+  if(gain)gain.gain.setTargetAtTime(value,context.currentTime,.02);
+}
+async function native(){
+  if(!stream||!suppressed)return;
+  const current=stream;stopOutput();
+  const player=new Audio();player.srcObject=new MediaStream(current.getAudioTracks());audio=player;setVolume();
+  try{await player.play();if(current===stream&&audio===player)status("Medya oynatıcısı ile aktarım.");}
+  catch(e){if(current===stream&&audio===player){stop();status("Oynatma başarısız: "+e.message);}}
+  format();
+}
+async function web(){
+  if(!stream||!suppressed)return;
+  const current=stream;stopOutput();
+  try{
+    const ctx=new AudioContext({latencyHint:"playback"});context=ctx;
+    source=ctx.createMediaStreamSource(new MediaStream(current.getAudioTracks()));
+    gain=ctx.createGain();gain.gain.value=Number($("volume").value)/100;
+    source.connect(gain).connect(ctx.destination);
+    await ctx.resume();
+    if(current===stream&&context===ctx)status("Web Audio ile aktarım (filtre yok).");
+  }catch(e){if(current===stream){stop();status("Web Audio başarısız: "+e.message);}}
+  format();
+}
+async function capture(mode){
+  stop();const run=generation;controls(true);
+  if(!navigator.mediaDevices?.getDisplayMedia){controls();return status("Bu tarayıcı sekme paylaşımını desteklemiyor. Masaüstü Chrome veya Edge deneyin.");}
+  const options=MusicOutput.captureOptions();
+  // The stereo diagnostic and real Anons connection share the exact same configuration.
+  if(mode!=="stereo")options.audio={suppressLocalAudioPlayback:mode!=="passive"};
+  try{
+    releaseCapture=await MusicOutput.acquireCapture();
+    if(!releaseCapture)throw Error("Başka Anons veya ses testi sekmesinde paylaşım açık. Önce orada kapatın.");
+    if(run!==generation){releaseCapture?.();releaseCapture=null;return;}
+    const captured=await navigator.mediaDevices.getDisplayMedia(options);
+    if(run!==generation){captured.getTracks().forEach(t=>t.stop());return;}
+    stream=captured;const track=stream.getAudioTracks()[0];const video=stream.getVideoTracks()[0];
+    if(!track||video?.getSettings().displaySurface!=="browser")throw Error("Ses içeren bir tarayıcı sekmesi seçin.");
+    if(track.getSettings().suppressLocalAudioPlayback!==(mode!=="passive"))throw Error("Tarayıcı kaynak ses kontrolünü doğrulamadı.");
+    suppressed=mode!=="passive";
+    for(const t of stream.getTracks())t.onended=()=>{if(stream===captured)stop();};
+    video.enabled=false;format();
+    if(suppressed)await native();else status("Sekme paylaşımı aktif. Orijinal oynatıcı sesi açık; yeniden oynatma yok.");
+  }catch(e){if(run===generation){stop();status("Bağlantı kurulamadı: "+e.message);}}
+  finally{controls();}
+}
+$("measure").onclick=async()=>{
+ const active=stream;if(!active)return;
+ $("measure").disabled=true;
+ const out=$("result");out.hidden=false;out.textContent="Ölçülüyor…";
+ let ctx;
+ try{
+  ctx=MusicOutput.measurementContext();await ctx.resume();
+  const src=ctx.createMediaStreamSource(new MediaStream(active.getAudioTracks()));
+  const split=ctx.createChannelSplitter(2);src.connect(split);
+  const silent=ctx.createGain();silent.gain.value=0;silent.connect(ctx.destination);
+  const analysers=[ctx.createAnalyser(),ctx.createAnalyser()];
+  analysers.forEach((a,i)=>{a.fftSize=16384;a.smoothingTimeConstant=0;split.connect(a,i);a.connect(silent);});
+  await new Promise(resolve=>setTimeout(resolve,1200));
+  if(active!==stream)return;
+  const tones=[250,500,1000,1500,4000,6000,8000,10000];
+  const channels=analysers.map(a=>{
+   const bins=new Float32Array(a.frequencyBinCount);a.getFloatFrequencyData(bins);
+   return tones.map(hz=>{
+    const k=Math.round(hz*a.fftSize/ctx.sampleRate);
+    if(k>=bins.length-2)return "—";
+    const value=Math.max(bins[k-2],bins[k-1],bins[k],bins[k+1],bins[k+2]);
+    return Number.isFinite(value)?value.toFixed(1):"—";
+   });
+  });
+  out.textContent="Yakalanan PCM · "+ctx.sampleRate+" Hz\nFrekans     Sol dB    Sağ dB\n"+tones.map((hz,i)=>String(hz).padEnd(12)+String(channels[0][i]).padEnd(10)+channels[1][i]).join("\n")+"\n\nSol: 250 / 1000 / 4000 / 8000 Hz\nSağ: 500 / 1500 / 6000 / 10000 Hz\nYüksek frekanslar ve kanal ayrımı girişte korunuyorsa bozulma oynatma tarafında olabilir.";
+ }catch(e){if(active===stream)out.textContent="Ölçülemedi: "+e.message;}
+ finally{await ctx?.close();controls();}
+};
+$("original").onclick=stop;$("passive").onclick=()=>capture("passive");$("relay").onclick=()=>capture("relay");$("stereo").onclick=()=>capture("stereo");
+$("native").onclick=native;$("web").onclick=web;$("volume").oninput=setVolume;window.addEventListener("pagehide",stop);
+</script>
+</html>

@@ -181,9 +181,10 @@
         overflow: hidden;
         isolation: isolate;
         position: relative;
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(175px, 1fr) minmax(0, 1.15fr) minmax(175px, 1fr);
         align-items: center;
-        justify-content: space-between;
+        column-gap: clamp(16px, 2.3vw, 28px);
         padding: 32px 40px;
         margin: 30px 0 24px;
         background:
@@ -194,7 +195,7 @@
         min-height: 184px;
       }
       .playinfo {
-        width: 34%;
+        min-width: 0;
         z-index: 1;
       }
       .status {
@@ -242,11 +243,10 @@
         display: flex;
         align-items: center;
         justify-content: space-evenly;
-        position: absolute;
-        z-index: -1;
-        width: 42%;
+        min-width: 0;
+        width: 100%;
         height: 125px;
-        left: 34%;
+        pointer-events: none;
         mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent);
       }
       .wave i {
@@ -275,7 +275,7 @@
       }
       .transport {
         text-align: center;
-        min-width: 175px;
+        min-width: 0;
       }
       #start {
         width: 100%;
@@ -367,11 +367,11 @@
         background: #eae4ff;
         padding: 0;
       }
-      .row:nth-child(3n + 2) .listen {
+      .row[data-tone="1"] .listen {
         color: #137961;
         background: #dff6ed;
       }
-      .row:nth-child(3n + 3) .listen {
+      .row[data-tone="2"] .listen {
         color: #be5c25;
         background: #ffeddc;
       }
@@ -628,6 +628,23 @@
         padding: 26px;
         color: var(--ink);
       }
+      .dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 36px;
+      }
+      .dialog-head h2 { flex: 1; min-width: 0; text-align: left; }
+      .dialog-close {
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        flex: none;
+        padding: 0;
+        border-radius: 10px;
+        color: var(--muted);
+      }
       dialog::backdrop {
         background: #12102663;
         backdrop-filter: blur(3px);
@@ -649,13 +666,6 @@
         .player {
           padding: 27px;
         }
-        .wave {
-          width: 35%;
-          left: 37%;
-        }
-        .playinfo {
-          width: 38%;
-        }
         .heading .primary {
           padding: 0 9px;
         }
@@ -670,19 +680,25 @@
         .wrap {
           width: min(630px, 93%);
         }
-        .wave {
-          width: 29%;
-          left: 37%;
-        }
         .player {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 14px;
           min-height: 160px;
           margin: 18px 0;
         }
+        .player .playinfo { text-align: center; }
+        .player .status, .player .song { justify-content: center; }
+        .player .wave { height: 84px; width: min(100%, 350px); justify-self: center; }
+        .player .transport {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .player #start, .player #openMic { width: 100%; height: 44px; margin: 0; padding: 0 8px; }
+        .player #countdown { grid-column: 1 / -1; margin: 0; }
         .row {
           gap: 12px;
-        }
-        .playinfo {
-          width: 44%;
         }
         .editor {
           scroll-margin: 15px;
@@ -715,25 +731,9 @@
           width: 35px;
         }
         .player {
-          display: block;
           padding: 21px;
         }
-        .playinfo {
-          width: 72%;
-        }
-        .wave {
-          width: 42%;
-          left: 63%;
-          top: 8px;
-          opacity: 0.75;
-          height: 100px;
-        }
-        .transport {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-          margin-top: 22px;
-        }
+        .player .wave { height: 68px; }
         #start {
           width: auto;
           font-size: 0.91rem;
@@ -995,12 +995,12 @@
         background: #393057;
         color: #cab9ff;
       }
-      [data-theme="dark"] .row:nth-child(3n + 2) .listen,
+      [data-theme="dark"] .row[data-tone="1"] .listen,
       [data-theme="dark"] #connect.on {
         background: #183a34;
         color: #7ee5ca;
       }
-      [data-theme="dark"] .row:nth-child(3n + 3) .listen {
+      [data-theme="dark"] .row[data-tone="2"] .listen {
         background: #432d25;
         color: #ffbd90;
       }
@@ -1060,16 +1060,8 @@
           padding: 0 10px;
           min-height: 29px;
         }
-        .wave {
-          left: 39%;
-          width: 26%;
-        }
       }
       @media (max-width: 560px) {
-        .wave {
-          left: 65%;
-          width: 35%;
-        }
         .voiceGrid {
           grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
         }
@@ -1114,6 +1106,135 @@
           gap: 4px;
         }
       }
+      #list { gap: 0; min-width: 0; }
+      .chain-gap { min-height: 34px; display: flex; align-items: center; gap: 7px; padding: 2px 1px 2px 0; }
+      .chain-gap button { min-height: 29px; border-radius: 8px; padding: 2px 9px; gap: 6px; color: var(--muted); font-size: .78rem; font-weight: 550; }
+      .chain-gap button:hover { background: var(--hover); color: var(--accent); }
+      .chain-gap .gap-default { color: var(--muted); font-size: .75rem; margin-left: auto; white-space: nowrap; }
+      .campaign-group {
+        --group-color: var(--accent);
+        --group-wash: color-mix(in srgb, var(--group-color) 8%, var(--paper));
+        min-width: 0; border: 1px solid color-mix(in srgb, var(--group-color) 40%, var(--line));
+        border-left: 3px solid var(--group-color);
+        background: var(--group-wash);
+        border-radius: 15px; padding: 11px;
+      }
+      .campaign-group[data-group-tone="1"] { --group-color: #137961; }
+      .campaign-group[data-group-tone="2"] { --group-color: #b95823; }
+      .campaign-group[data-group-tone="3"] { --group-color: #2374ba; }
+      .campaign-group[data-group-tone="4"] { --group-color: #b13e79; }
+      .campaign-group[data-group-tone="5"] { --group-color: #847116; }
+      [data-theme="dark"] .campaign-group[data-group-tone="1"] { --group-color: #79dec3; }
+      [data-theme="dark"] .campaign-group[data-group-tone="2"] { --group-color: #ffb382; }
+      [data-theme="dark"] .campaign-group[data-group-tone="3"] { --group-color: #8bc7ff; }
+      [data-theme="dark"] .campaign-group[data-group-tone="4"] { --group-color: #f1a0d2; }
+      [data-theme="dark"] .campaign-group[data-group-tone="5"] { --group-color: #e5d17d; }
+      .group-heading { display: flex; align-items: center; gap: 7px; margin: 0 1px 10px; color: var(--group-color); }
+      .group-heading .grip { display: flex; align-items: center; width: 18px; min-height: 28px; }
+      .group-heading .group-label { flex: 1; min-width: 0; justify-content: flex-start; gap: 7px; padding: 3px 0; color: var(--group-color); text-align: left; }
+      .group-label .group-text { min-width: 0; display: grid; gap: 3px; }
+      .group-label strong { font-size: .89rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .group-label small { font-size: .75rem; color: var(--muted); font-weight: 450; }
+      .group-heading .icon { width: 29px; min-height: 32px; flex: none; }
+      .campaign-group.is-collapsed .group-heading { margin-bottom: 0; }
+      .group-card .detach-member { width: 27px; min-height: 32px; flex: none; }
+      .group-heading .sort { flex-direction: row; gap: 3px; }
+      .group-heading .sort button { width: 26px; min-height: 28px; }
+      .group-track { display: grid; grid-template-columns: minmax(0, 1fr); }
+      .group-card.row {
+        background: var(--paper); padding: 12px 10px; gap: 10px; min-height: 78px;
+        border-color: var(--line);
+      }
+      .group-card.row.active { background: var(--light); border-color: #997cec; }
+      .group-card .item strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+      .group-card .meta { gap: 4px; }
+      .group-card .listen { width: 38px; height: 38px; min-height: 38px; }
+      .chain-gap.linked { position: relative; min-height: 36px; justify-content: center; padding: 3px 0; }
+      .chain-gap.linked::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--group-color, var(--accent)); transform: translateX(-50%); }
+      .chain-gap.linked button {
+        position: relative; z-index: 1;
+        background: var(--group-wash, var(--light)); color: var(--group-color, var(--accent)); border: 1px solid color-mix(in srgb, var(--group-color, var(--accent)) 48%, var(--line));
+        min-height: 27px; padding: 3px 9px; font-size: .77rem; line-height: 1.2;
+      }
+      .chain-gap.linked button:hover { border-color: var(--group-color, var(--accent)); background: var(--paper); }
+      .group-card.row.dragover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+      .group-heading.dragover { background: var(--group-wash); border-radius: 7px; outline: 1px dashed var(--group-color); }
+      @media (max-width: 560px) {
+        .campaign-group { padding: 8px; }
+        .group-card.row { gap: 6px; padding: 10px 8px; }
+        .group-card .detach-member { width: 25px; }
+        .group-heading .sort button { width: 30px; min-height: 30px; }
+        .chain-gap.linked { min-height: 41px; }
+      }
+      .settings-actions {
+        display: grid;
+        gap: 8px;
+        border-top: 1px solid var(--line);
+        margin-top: 17px;
+        padding-top: 14px;
+      }
+      .settings-actions button { width: 100%; }
+      .settings-actions #help { justify-content: flex-start; }
+      .settings-actions #help [data-icon="right"] { margin-left: auto; }
+      .danger-link { color: #b02942; width: 100%; }
+      [data-theme="dark"] .danger-link { color: #ff9fae; }
+      .danger-link:hover { background: color-mix(in srgb, currentColor 8%, var(--paper)); }
+      #accept.is-danger { background: #b02942; color: white; }
+      #openMic { width: 100%; min-height: 42px; margin-top: 9px; color: #eae4ff; background: #ffffff12; border: 1px solid #ffffff29; border-radius: 11px; white-space: nowrap; font-size: .88rem; }
+      #openMic:hover { background: #ffffff24; }
+      @media(max-width: 365px) {
+        .player .transport { grid-template-columns: minmax(0, 1fr); }
+      }
+      #micDialog { width: min(380px, 92vw); padding: 24px; text-align: center; }
+      #micDialog::backdrop { background: #11101fe0; backdrop-filter: blur(10px); }
+      .mic-center { display: grid; justify-items: center; gap: 16px; padding: 28px 0 10px; }
+      .mic-slider { position: relative; display: flex; align-items: center; width: min(100%, 282px); height: 100px; border: 1px solid var(--line); border-radius: 60px; background: var(--subtle); touch-action: none; user-select: none; }
+      .mic-slider::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc(90px + var(--drag, 0px)); max-width: calc(100% - 8px); border-radius: 50px; background: color-mix(in srgb, var(--accent) 13%, transparent); opacity: 0; pointer-events: none; transition: width 320ms cubic-bezier(.22,.9,.25,1), opacity 180ms ease, background 180ms ease; }
+      .mic-slider[data-dragging="true"]::before { opacity: 1; transition: opacity 120ms ease, background 180ms ease; }
+      .mic-slider[data-armed="true"]::before { background: color-mix(in srgb, #c93e54 20%, transparent); }
+      #micDialog[data-state="locked"] .mic-slider::before { width: calc(100% - 8px); opacity: 1; background: color-mix(in srgb, #c93e54 17%, transparent); }
+      .mic-slide-guide { position: absolute; left: 98px; right: 16px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; color: var(--muted); font-size: .76rem; pointer-events: none; }
+      .mic-slide-guide [data-icon="lock"] { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; border: 1px dashed var(--border); }
+      .mic-slide-guide [data-icon="right"] { display: flex; animation: mic-swipe-hint 1.6s ease-in-out infinite; }
+      @keyframes mic-swipe-hint { 0%, 100% { transform: translateX(-3px); opacity: .45; } 50% { transform: translateX(4px); opacity: 1; } }
+      .mic-slider[data-dragging="true"] .mic-slide-guide [data-icon="right"] { animation: none; opacity: .8; }
+      .mic-slider[data-armed="true"] .mic-slide-guide { color: var(--accent); }
+      .mic-slide-guide [data-icon="lock"] { transition: background 160ms ease, border-color 160ms ease, transform 160ms ease; }
+      .mic-slider[data-armed="true"] .mic-slide-guide [data-icon="lock"] { transform: scale(1.12); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
+      .mic-hold { position: absolute; left: 4px; z-index: 1; transform: translateX(var(--drag, 0px)); width: 90px; height: 90px; min-height: 90px; border-radius: 50%; background: var(--light); color: var(--accent); border: 2px solid color-mix(in srgb, var(--accent) 35%, var(--line)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+      .mic-hold { transition: transform 340ms cubic-bezier(.22,.9,.25,1.05), background 180ms ease, color 180ms ease, border-color 180ms ease; }
+      .mic-slider[data-dragging="true"] .mic-hold { transition: background 180ms ease, color 180ms ease, border-color 180ms ease; }
+      .mic-hold svg { width: 34px; height: 34px; pointer-events: none; }
+      .mic-hold:hover { border-color: var(--accent); }
+      #micDialog[data-state="requesting"] .mic-hold { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); }
+      #micDialog:is([data-state="live"],[data-state="locked"]) .mic-hold { background: #c93e54; color: #fff; border-color: #f48ba0; box-shadow: 0 0 0 9px #d53f5421; animation: mic-pulse 1.5s infinite alternate; }
+      @keyframes mic-pulse { to { box-shadow: 0 0 0 14px #d53f5415; } }
+      @media(prefers-reduced-motion: reduce) {
+        #micDialog:is([data-state="live"],[data-state="locked"]) .mic-hold, .mic-slide-guide [data-icon="right"] { animation: none; }
+        .mic-hold, .mic-slider::before, .mic-slide-guide [data-icon="lock"] { transition: none !important; }
+      }
+      #micStatus { font-size: 1rem; font-weight: 650; }
+      #micDialog:is([data-state="live"],[data-state="locked"]) #micStatus { color: #c93e54; }
+      [data-theme="dark"] #micDialog:is([data-state="live"],[data-state="locked"]) #micStatus { color: #ff9cae; }
+      #micDialog[data-state="locked"] .mic-hold { transform: translateX(var(--travel, 0px)); }
+      #micDialog[data-state="locked"] .mic-slide-guide { justify-content: flex-start; left: 15px; right: 98px; }
+      #micDialog[data-state="locked"] .mic-slide-guide span[data-icon] { display: none; }
+      #micCountdown { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; }
+      .mic-connection { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--subtle); }
+      #micMusicStatus { font-size: .78rem; color: var(--muted); }
+      #micMusicConnect { font-size: .8rem; min-height: 34px; }
+      #micDialog:is([data-state="live"],[data-state="locked"]) #endMic { background: #b02942; border-color: transparent; color: white; }
+      #micMessage { min-height: 2.7em; line-height: 1.4; }
+      #micDialog .mic-footer { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 14px; }
+      #micDialog .mic-footer button { width: 100%; }
+      #gapDialog { width: min(410px, 94vw); }
+      #gapDialog .gap-pair { margin: 12px 0 16px; padding: 12px; background: var(--subtle); border-radius: 10px; display: grid; gap: 5px; }
+      #gapDialog .gap-pair strong { overflow-wrap: anywhere; font-size: .9rem; font-weight: 600; }
+      #gapDialog .gap-pair span { color: var(--accent); }
+      #gapDialog .gap-time { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+      #gapDialog .gap-actions { flex-wrap: wrap; }
+      #gapDialog #unlinkGap { color: var(--muted); margin-right: auto; }
+      @media (max-width: 560px) { .chain-gap button { min-height: 35px; } #gapDialog .gap-actions button { flex: 1; } }
     </style>
     <link rel="stylesheet" href="./studio.css" />
   </head>
@@ -1124,9 +1245,6 @@
           <span class="mark"><i></i><i></i><i></i><i></i><i></i></span>Anons
         </div>
         <div class="actions">
-          <button id="help" aria-haspopup="dialog" aria-controls="guide" data-aria="help" data-title="help">
-            <span data-icon="help"></span><span data-t="help"></span>
-          </button>
           <div class="languages" role="group" data-aria="interface">
             <button id="tr" lang="tr" title="Türkçe">TR</button
             ><button id="en" lang="en" title="English">EN</button>
@@ -1174,6 +1292,7 @@
         <div class="wave" id="wave" aria-hidden="true"></div>
         <div class="transport">
           <button id="start"><span data-icon="play"></span><span id="startText">Yayını başlat</span></button>
+          <button id="openMic" type="button" aria-haspopup="dialog" aria-controls="micDialog"><span data-icon="mic"></span><span data-t="liveMic"></span></button>
           <div id="countdown"></div>
         </div>
       </section>
@@ -1301,7 +1420,11 @@
                 ><input type="file" id="file" accept=".mp3,.wav,.m4a,audio/*"
               /></label>
             </div>
-            <div class="pair">
+            <label class="balanceSwitch">
+              <span data-t="allDay">Tüm gün</span>
+              <input type="checkbox" role="switch" class="setting-switch" id="allDay" aria-controls="timeWindow" checked />
+            </label>
+            <div class="pair" id="timeWindow" hidden>
               <label><span data-t="from">Başlangıç saati</span><input type="time" id="from" required /></label
               ><label><span data-t="to">Bitiş saati</span><input type="time" id="to" required /></label>
             </div>
@@ -1331,39 +1454,38 @@
       <footer>
         <span data-icon="device"></span><span data-t="storage">Kampanyalar bu tarayıcıda saklanır.</span
         ><span class="spacer"></span
-        ><a href="https://github.com/ahmetozkanio/anons" target="_blank" rel="noopener">GitHub</a>
+        >
       </footer>
     </main>
-    <dialog id="guide" aria-labelledby="guideTitle">
-      <div class="guideHead">
-        <div class="modelRow">
-          <h2 id="guideTitle" data-t="help"></h2>
-          <button class="icon" data-close data-aria="close" autofocus><span data-icon="close"></span></button>
+    <dialog id="micDialog" aria-labelledby="micTitle">
+      <div class="dialog-head"><h2 id="micTitle" data-t="liveMic"></h2><button type="button" class="icon dialog-close" id="closeMic" data-aria="close" data-title="close"><span data-icon="close"></span></button></div>
+      <div class="mic-center">
+        <div class="mic-slider" id="micSlider">
+          <div class="mic-slide-guide" aria-hidden="true"><span id="micSlideLabel" data-t="slideLock"></span><span data-icon="right"></span><span data-icon="lock"></span></div>
+          <button type="button" class="mic-hold" id="micHold" data-aria="holdMic" aria-pressed="false"><span id="micSymbol" data-icon="mic"></span></button>
         </div>
-        <p class="hint" data-t="guideIntro"></p>
+        <p id="micStatus" role="status" aria-live="polite"></p>
+        <p id="micCountdown" hidden></p>
+        <p class="hint" id="micQueueStatus" hidden></p>
+        <p class="hint" id="micMessage"></p>
+        <div class="mic-connection">
+          <p id="micMusicStatus" role="status"></p>
+          <button class="outlined" type="button" id="micMusicConnect" data-t="connect"></button>
+        </div>
+      </div>
+      <div class="mic-footer"><button class="outlined" type="button" id="endMic" data-t="close"></button></div>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="dialog-head guideHead">
+        <h2 id="guideTitle" data-t="help"></h2>
+        <button type="button" class="icon dialog-close" data-close data-aria="close" data-title="close"><span data-icon="close"></span></button>
       </div>
       <div id="guideSteps"></div>
-      <div class="guideFoot">
-        <button id="guidePrev" class="plain violet" data-t="guideBack"></button>
-        <span class="hint" id="guideNumber" role="status"></span>
-        <button id="guideNext" class="primary"></button>
-      </div>
     </dialog>
     <dialog id="models" aria-labelledby="modelTitle">
-      <div class="modelRow">
+      <div class="dialog-head">
         <h2 data-t="models" id="modelTitle"></h2>
-        <button class="icon" data-close data-aria="close">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
+        <button type="button" class="icon dialog-close" data-close data-aria="close" data-title="close"><span data-icon="close"></span></button>
       </div>
       <div class="modelBlock">
         <div class="modelRow">
@@ -1411,9 +1533,42 @@
         </p>
       </div>
     </dialog>
+    <dialog id="groupNameDialog" aria-labelledby="groupNameTitle">
+      <form id="groupNameForm">
+        <div class="dialog-head"><h2 id="groupNameTitle" data-t="renameGroup"></h2><button type="button" class="icon dialog-close" data-close data-aria="close" data-title="close"><span data-icon="close"></span></button></div>
+        <label><span data-t="groupName"></span><input id="groupName" maxlength="70" data-placeholder="groupNamePlaceholder"></label>
+        <div class="buttons">
+          <button type="button" class="outlined" data-close data-t="cancel"></button>
+          <button class="primary" data-t="save"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="gapDialog" aria-labelledby="gapTitle">
+      <form id="gapForm">
+        <div class="dialog-head"><h2 id="gapTitle" data-t="linkCampaigns"></h2><button type="button" class="icon dialog-close" data-close data-aria="close" data-title="close"><span data-icon="close"></span></button></div>
+        <div class="gap-pair">
+          <strong id="gapFrom"></strong>
+          <span data-icon="down"></span>
+          <strong id="gapTo"></strong>
+        </div>
+        <label><span data-t="groupTiming"></span>
+          <select id="gapMode"><option value="immediate" data-t="immediate"></option><option value="custom" data-t="customGap"></option></select>
+        </label>
+        <div class="gap-time" id="gapTime" hidden>
+          <label><span data-t="gapMinutes"></span><input id="gapMinutes" type="number" min="0" max="1440" step="1" value="2" required></label>
+          <label><span data-t="gapSeconds"></span><input id="gapSeconds" type="number" min="0" max="59" step="1" value="0" required></label>
+        </div>
+        <p class="hint" id="gapHint" data-t="groupHint"></p>
+        <div class="buttons gap-actions">
+          <button type="button" class="plain" id="unlinkGap" data-t="unlinkGroup" hidden></button>
+          <button type="button" class="outlined" data-close data-t="cancel"></button>
+          <button class="primary" data-t="save"></button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="config" aria-labelledby="settingsTitle">
       <form id="configForm">
-        <h2 id="settingsTitle"><span data-t="settings">Yayın ayarları</span></h2>
+        <div class="dialog-head"><h2 id="settingsTitle"><span data-t="settings">Yayın ayarları</span></h2><button type="button" class="icon dialog-close" data-close data-aria="close" data-title="close"><span data-icon="close"></span></button></div>
         <label
           ><span data-t="interval">Anonslar arası süre (dakika)</span
           ><input required id="interval" type="number" min="1" max="1440"
@@ -1432,7 +1587,7 @@
         <div class="balanceBox">
           <label class="balanceSwitch">
             <span data-t="autoBalance">Otomatik ses dengeleme</span>
-            <input type="checkbox" role="switch" id="autoBalance" aria-describedby="balanceHelp" />
+            <input type="checkbox" role="switch" class="setting-switch" id="autoBalance" aria-describedby="balanceHelp" />
           </label>
           <p class="hint" id="balanceHelp"></p>
           <div id="balanceStatus" hidden>
@@ -1449,21 +1604,21 @@
           step="5"
           aria-labelledby="volumeLabel"
         />
-        <p class="hint">
-          <span data-t="timing"
-            >İlk anons yayını başlattığınızda çalar. Sonraki anonslar seçtiğiniz aralıklarla sırayla çalar.
-            Yayın boyunca bu sekmeyi açık tutun.</span
-          >
-        </p>
         <div class="buttons">
           <button type="button" class="outlined" data-close><span data-t="cancel">Vazgeç</span></button
           ><button class="primary"><span data-t="save">Kaydet</span></button>
         </div>
       </form>
+      <div class="settings-actions">
+        <button type="button" id="help" class="outlined" aria-haspopup="dialog" aria-controls="guide">
+          <span data-icon="help"></span><span data-t="help"></span><span data-icon="right"></span>
+        </button>
+        <button type="button" class="outlined danger-link" id="resetAll"><span data-icon="trash"></span><span data-t="resetAll"></span></button>
+      </div>
     </dialog>
-    <dialog id="compose">
+    <dialog id="compose" aria-labelledby="composeTitle">
       <form id="composeForm">
-        <h2><span data-t="compose">Kampanya metni oluştur</span></h2>
+        <div class="dialog-head"><h2 id="composeTitle"><span data-t="compose">Kampanya metni oluştur</span></h2><button type="button" class="icon dialog-close" data-close data-aria="close" data-title="close"><span data-icon="close"></span></button></div>
         <label
           ><span data-t="product">Ürün veya kategori</span
           ><input
@@ -1505,8 +1660,8 @@
         </div>
       </form>
     </dialog>
-    <dialog id="confirm">
-      <h2 id="question"></h2>
+    <dialog id="confirm" aria-labelledby="question" aria-describedby="detail">
+      <div class="dialog-head"><h2 id="question"></h2><button type="button" class="icon dialog-close" data-close data-aria="close" data-title="close"><span data-icon="close"></span></button></div>
       <p id="detail"></p>
       <div class="buttons">
         <button class="outlined" data-close><span data-t="cancel">Vazgeç</span></button
@@ -1538,7 +1693,12 @@
         spark: "M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9M19 2v6m-3-3h6",
         up: "m6 15 6-6 6 6",
         down: "m6 9 6 6 6-6",
+        pencil: "M4 16 15.5 4.5l4 4L8 20H4zM13 7l4 4",
+        exit: "M14 4h-8v16h8M10 12h11m-4-4 4 4-4 4",
+        right: "m9 6 6 6-6 6",
         grip: "M8 5v.2M16 5v.2M8 12v.2M16 12v.2M8 19v.2M16 19v.2",
+        lock: "M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
+        mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6",
         sound: "M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4",
       };
       function icon(key, size = 18) {
@@ -1558,7 +1718,8 @@
         $("feedback").classList.toggle("error", error);
         $("feedback").textContent = message;
       }
-      function confirmAction(title, message, action) {
+      function confirmAction(title, message, action, destructive = false) {
+        $("accept").classList.toggle("is-danger", destructive);
         $("question").textContent = title;
         $("detail").textContent = message;
         $("accept").onclick = () => {
@@ -1575,10 +1736,65 @@
           tr: "Anons — Mağaza yayını",
           en: "Anons — In-store announcements",
         },
+        liveMic: { tr: "Canlı mikrofon", en: "Live microphone" },
+        holdMic: { tr: "Basılı tut ve konuş", en: "Hold to talk" },
+        slideLock: { tr: "Kaydır, kilitle", en: "Slide to lock" },
+        micLocked: { tr: "CANLI · Mikrofon kilitli", en: "LIVE · Microphone locked" },
+        micLockedHint: { tr: "Eller serbest. Bitirmek için kırmızı düğmeye basın.", en: "Hands free. Press the red button to stop." },
+        micStop: { tr: "Mikrofonu kapat", en: "Stop microphone" },
+        micConnected: { tr: "Müzik bağlı · Anonsta %{n} kısılır", en: "Music connected · Reduced by {n}%" },
+        micDucked: { tr: "Müzik sesi %{n} kısıldı", en: "Music reduced by {n}%" },
+        micQueuePaused: { tr: "Kampanya sayacı duraklatıldı", en: "Campaign countdown paused" },
+        micQueueRestart: { tr: "Kapanınca kampanya baştan çalacak", en: "Campaign will restart when the mic stops" },
+        micNotConnected: { tr: "Müzik bağlı değil. Sesini kısmak için önce müzik sekmesini bağlayın.", en: "Music is not connected. Connect the music tab to reduce its volume." },
+        micIdle: { tr: "Mikrofon kapalı", en: "Microphone off" },
+        micRequesting: { tr: "Mikrofon hazırlanıyor…", en: "Preparing microphone…" },
+        micLive: { tr: "CANLI · Bırakınca kapanır", en: "LIVE · Release to stop" },
+        micHint: { tr: "Basılı tutup konuşun. Sağa kaydırıp bırakınca eller serbest konuşabilirsiniz.", en: "Hold to speak. Slide right and release for hands-free talking." },
+        micLiveHint: { tr: "Bırakınca kapanır. Sağa kaydırarak kilitleyebilirsiniz.", en: "Release to stop, or slide right to lock." },
+        micPermissionHint: { tr: "İlk kullanımda izin verin, ardından yeniden basılı tutun.", en: "Allow microphone access if prompted, then hold again." },
+        micDenied: { tr: "Mikrofon izni verilmedi. Tarayıcı izinlerini kontrol edin.", en: "Microphone access denied. Check browser permissions." },
+        micError: { tr: "Mikrofon açılamadı. Ses girişini ve tarayıcı izinlerini kontrol edin.", en: "Could not open the microphone. Check your input and browser permissions." },
+        micEnded: { tr: "Mikrofon bağlantısı kesildi.", en: "Microphone disconnected." },
+        micTimeout: { tr: "60 saniyelik güvenlik sınırı doldu. Tekrar basılı tutabilirsiniz.", en: "60-second safety limit reached. Hold again to continue." },
+        micPlaying: { tr: "Canlı anons", en: "Live announcement" },
+        resetAll: { tr: "Tüm verileri sıfırla", en: "Reset all data" },
+        resetQuestion: { tr: "Tüm veriler silinsin mi?", en: "Delete all data?" },
+        resetDetail: { tr: "Tüm kampanyalar, gruplar, kayıtlı sesler, ses paketi ve ayarlar bu tarayıcıdan silinecek. Yayın duracak. Bu işlem geri alınamaz.", en: "All campaigns, groups, saved audio, the voice pack and settings will be removed from this browser. Broadcasting will stop. This cannot be undone." },
+        resetDone: { tr: "Tüm Anons verileri sıfırlandı. Yeni bir kampanya ekleyebilirsiniz.", en: "All Anons data has been reset. You can add a new campaign." },
+        resetError: { tr: "Sıfırlama tamamlanamadı. Diğer Anons sekmelerini kapatıp tekrar deneyin.", en: "Reset could not finish. Close other Anons tabs and try again." },
+        linkCampaigns: { tr: "Kampanyaları bağla", en: "Link campaigns" },
+        linkGap: { tr: "Bağla", en: "Link" },
+        groupTiming: { tr: "Sonraki kampanya ne zaman çalsın?", en: "When should the next campaign play?" },
+        immediate: { tr: "Hemen ardından", en: "Immediately after" },
+        customGap: { tr: "Özel aralık", en: "Custom interval" },
+        gapMinutes: { tr: "Dakika", en: "Minutes" },
+        gapSeconds: { tr: "Saniye", en: "Seconds" },
+        groupHint: { tr: "Bağlı kampanyalar bir grupta alt alta sıralanır. Özel aralık anons başlangıçları arasındadır; önceki anons bitmeden sonraki başlamaz.", en: "Linked campaigns appear together in a vertical group. Custom intervals are between announcement starts; the next never overlaps the previous one." },
+        unlinkGroup: { tr: "Bağı kaldır", en: "Unlink" },
+        groupLabel: { tr: "Grup", en: "Group" },
+        groupName: { tr: "Grup adı", en: "Group name" },
+        renameGroup: { tr: "Grubu adlandır", en: "Rename group" },
+        groupNamePlaceholder: { tr: "Örn. Sabah kampanyaları", en: "e.g. Morning offers" },
+        expandGroup: { tr: "Grubu aç", en: "Expand group" },
+        collapseGroup: { tr: "Grubu daralt", en: "Collapse group" },
+        detachMember: { tr: "Gruptan çıkar", en: "Remove from group" },
+        detached: { tr: "Kampanya gruptan çıkarıldı. Bağımsız olarak yayınlanacak.", en: "Campaign removed from the group. It will play independently." },
+        groupCount: { tr: "kampanya", en: "campaigns" },
+        groupDrag: { tr: "Tüm grubu taşımak için sürükleyin", en: "Drag to move the entire group" },
+        memberDrag: { tr: "Kampanyayı sıralamak veya başka gruba taşımak için sürükleyin", en: "Drag to reorder or move this campaign to another group" },
+        memberUp: { tr: "Grup içinde yukarı taşı", en: "Move up within group" },
+        memberDown: { tr: "Grup içinde aşağı taşı", en: "Move down within group" },
+        immediateShort: { tr: "Hemen", en: "Now" },
+        groupUp: { tr: "Grubu yukarı taşı", en: "Move group up" },
+        groupDown: { tr: "Grubu aşağı taşı", en: "Move group down" },
+        gapInvalid: { tr: "En fazla 1440 dakikalık aralık girin.", en: "Enter an interval of up to 1440 minutes." },
+        globalGap: { tr: "Genel", en: "Default" },
         connect: {
           tr: "Müzik sekmesini bağla",
           en: "Connect music tab",
         },
+        captureBusy: { tr: "Müzik bağlantısı başka bir sekmede açık. Önce oradaki paylaşımı kapatın.", en: "The music connection is active in another tab. Stop sharing there first." },
         disconnect: {
           tr: "Müziği ayır",
           en: "Disconnect music",
@@ -1761,13 +1977,13 @@
           tr: "Her anons aşağıda seçtiğiniz sabit seviyede çalar.",
           en: "All announcements use the fixed volume below.",
         },
+        musicPlaybackError: {
+          tr: "Paylaşılan müzik çalınamadı. Müzik sekmesini yeniden bağlayın.",
+          en: "Shared music could not be played. Reconnect the music tab.",
+        },
         levelQuiet: { tr: "Müzik bekleniyor", en: "Waiting for music" },
         levelHold: { tr: "Son seviye korunuyor", en: "Holding last level" },
         levelLive: { tr: "Müzik ölçülüyor", en: "Measuring music" },
-        timing: {
-          tr: "İlk anons yayını başlattığınızda çalar. Sonraki anonslar seçtiğiniz aralıklarla sırayla çalar. Yayın boyunca bu sekmeyi açık tutun.",
-          en: "The first eligible announcement plays when you start. The queue then follows your interval. Keep this tab open during the broadcast.",
-        },
         cancel: {
           tr: "Vazgeç",
           en: "Cancel",
@@ -2059,7 +2275,7 @@
             .forEach((node) => node.setAttribute(attr, t(node.dataset[field])));
         }
         languageButtons.forEach((code) => $(code).setAttribute("aria-pressed", code === language));
-        $("linkText").textContent = t(stream ? "disconnect" : "connect");
+        $("linkText").textContent = t(musicOutput || stream ? "disconnect" : "connect");
         applyTheme(preference("theme", systemDark.matches ? "dark" : "light"));
         updateStudio();
       }
@@ -2153,6 +2369,7 @@
           speech: language,
           voice: "",
           mode: "text",
+          allDay: true,
           from: "00:00",
           to: "23:59",
           dateFrom: "",
@@ -2162,23 +2379,43 @@
         };
       }
       let entries = examples[language].map((values, sample) => ({ ...makeEntry(...values), sample }));
-      let settings = { interval: 15, duck: 80, volume: 80, repeat: true, autoBalance: true };
+      const defaultSettings = () => ({ interval: 15, duck: 80, volume: 80, repeat: true, autoBalance: true, links: [], groups: [] });
+      let settings = defaultSettings();
       let db,
         selection = "",
         mode = "text",
         dirty = false,
         fileBlob;
       let running = false,
-        nextAt = 0,
+        lastStartedAt = 0,
         lastId = "",
+        micPausedAt = null,
+        interruptedCampaignId = "",
         played = new Set(),
         busy = null,
         stream = null,
+        releaseCapture,
         ctx,
-        musicGain,
+        musicOutput,
         musicMeter;
       const synth = window.speechSynthesis;
+      const resetChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel("anons-data-reset") : null;
+      resetChannel?.addEventListener("message", event => {
+        if (event.data === "reset-begin") {
+          document.body.inert = true;
+          closeMicrophone();
+          stopBroadcast();
+          disconnect();
+          stopSample();
+          cancelJob();
+        } else if (event.data === "reset-end") location.reload();
+      });
+      function syncGroups() {
+        settings.groups = CampaignQueue.groupRecords(entries, settings.links, settings.groups);
+      }
       function storeData() {
+        settings.links = CampaignQueue.normalize(entries, settings.links);
+        syncGroups();
         if (!db) return report(t("temporary"), true);
         try {
           const tx = db.transaction("local", "readwrite");
@@ -2189,24 +2426,165 @@
         }
       }
       function init() {
+        settings.links = CampaignQueue.normalize(entries, settings.links);
+        const migratedColors = CampaignQueue.assignTones(entries);
+        const previousGroups = JSON.stringify(settings.groups);
+        syncGroups();
+        const migratedGroups = previousGroups !== JSON.stringify(settings.groups);
         localize();
         for (const entry of entries) {
           entry.speech ??= "tr";
           translateExample(entry);
         }
+        if ((migratedColors || migratedGroups) && db) storeData();
         loadEditor(entries[0] || makeEntry());
         document.body.inert = false;
       }
       let preferredVoice = "";
       const fields = ["speech", "name", "copy", "style", "from", "to", "dateFrom", "dateTo"];
     </script>
+    <script src="./queue.js"></script>
+    <script src="./storage.js"></script>
+    <script src="./microphone.js"></script>
     <script src="./balance.js"></script>
+    <script src="./music-output.js"></script>
     <script src="./speech.js"></script>
     <script src="./studio.js"></script>
     <script src="./guide.js"></script>
     <script>
       "use strict";
       document.body.inert = true;
+      const micDialog = $("micDialog"), micHold = $("micHold"), micSlider = $("micSlider");
+      let micPointer = null;
+      function micTravel() { return Math.max(0, micSlider.clientWidth - micHold.offsetWidth - 8); }
+      function micConnection() {
+        if (!micDialog.open) return;
+        $("micMusicStatus").textContent = musicOutput
+          ? t(microphone.live ? "micDucked" : "micConnected").replace("{n}", settings.duck)
+          : t("micNotConnected");
+        $("micMusicConnect").hidden = !!musicOutput || microphone.active;
+      }
+      function micCountdown() {
+        const visible = microphone.ready;
+        $("micCountdown").hidden = !visible;
+        if (visible) { const seconds = microphone.remaining; $("micCountdown").textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"); }
+        const paused = micPausedAt !== null;
+        $("micQueueStatus").hidden = !paused;
+        if (paused) {
+          const interrupted = entries.find(e => e.id === interruptedCampaignId);
+          $("micQueueStatus").textContent = interrupted
+            ? t("micQueueRestart") + " · " + interrupted.name
+            : t("micQueuePaused");
+        }
+      }
+      function micDisplay(state) {
+        const live = state === "live" || state === "locked";
+        micDialog.dataset.state = state;
+        micHold.setAttribute("aria-pressed", String(live));
+        micHold.setAttribute("aria-label", t(state === "locked" ? "micStop" : "holdMic"));
+        $("micSymbol").innerHTML = icon(state === "locked" ? "stop" : "mic", 34);
+        $("micSlideLabel").textContent = t(state === "locked" ? "micStop" : "slideLock");
+        $("micStatus").textContent = t(state === "locked" ? "micLocked" : live ? "micLive" : state === "requesting" ? "micRequesting" : "micIdle");
+        $("micMessage").textContent = t(state === "locked" ? "micLockedHint" : live ? "micLiveHint" : state === "requesting" ? "micPermissionHint" : "micHint");
+        $("endMic").textContent = t(live || state === "requesting" ? "micStop" : "close");
+        if (state === "idle") {
+          micPointer = null;
+          micSlider.dataset.dragging = "false";
+          micHold.style.setProperty("--drag", "0px");
+          micSlider.style.setProperty("--drag", "0px");
+          micSlider.dataset.armed = "false";
+        }
+        micCountdown();
+        micConnection();
+        updatePlayer();
+      }
+      const microphone = LiveMicrophone.create({
+        media: navigator.mediaDevices,
+        makeAudio: () => new Audio(),
+        getVolume: () => voiceVolume(null),
+        onState: micDisplay,
+        onLive: () => {
+          stopSample();
+          pauseCampaignQueue();
+          stopAudio();
+          // Exactly the same native output/duck ratio used by campaign playback.
+          musicLevel(1 - settings.duck / 100, true);
+          render();
+        },
+        onStop: () => { resumeCampaignQueue(); musicLevel(1, true); updatePlayer(); },
+        onError: key => { $("micMessage").textContent = t(key); },
+      });
+      $("openMic").onclick = () => {
+        micDialog.showModal();
+        micHold.style.setProperty("--travel", micTravel() + "px");
+        micDisplay("idle");
+        micHold.focus();
+      };
+      function closeMicrophone() {
+        microphone.stop();
+        if (micDialog.open) micDialog.close();
+      }
+      $("closeMic").onclick = closeMicrophone;
+      $("endMic").onclick = () => microphone.active ? microphone.stop() : closeMicrophone();
+      $("micMusicConnect").onclick = () => {
+        closeMicrophone();
+        connectSharedMusic();
+      };
+      micDialog.addEventListener("cancel", event => { event.preventDefault(); closeMicrophone(); });
+      micDialog.addEventListener("close", () => microphone.stop());
+      micHold.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        event.preventDefault();
+        if (microphone.locked) { microphone.stop(); return; }
+        if (microphone.active) return;
+        micHold.focus();
+        micPointer = { id: event.pointerId, x: event.clientX };
+        try { micHold.setPointerCapture(event.pointerId); } catch { micPointer = null; return; }
+        micSlider.dataset.dragging = "true";
+        microphone.start();
+      });
+      micHold.addEventListener("pointermove", event => {
+        if (micPointer?.id !== event.pointerId || !microphone.active) return;
+        const travel = micTravel();
+        const distance = Math.min(travel, Math.max(0, event.clientX - micPointer.x));
+        micHold.style.setProperty("--drag", distance + "px");
+        micSlider.style.setProperty("--drag", distance + "px");
+        micSlider.dataset.armed = String(microphone.ready && travel > 0 && distance >= travel * .72);
+      });
+      micHold.addEventListener("pointerup", event => {
+        if (micPointer?.id !== event.pointerId) return;
+        const travel = micTravel();
+        const latch = travel > 0 && event.clientX - micPointer.x >= travel * .72;
+        micPointer = null;
+        micSlider.dataset.dragging = "false";
+        micSlider.dataset.armed = "false";
+        micHold.style.setProperty("--drag", "0px");
+        micSlider.style.setProperty("--drag", "0px");
+        micHold.style.setProperty("--travel", travel + "px");
+        if (!latch || !microphone.lock()) microphone.release();
+      });
+      for (const event of ["pointercancel", "lostpointercapture"]) micHold.addEventListener(event, () => {
+        if (micPointer) { micPointer = null; microphone.stop(); }
+      });
+      micHold.addEventListener("contextmenu", e => e.preventDefault());
+      micHold.addEventListener("keydown", event => {
+        if (event.key === "ArrowRight" && microphone.ready && !microphone.locked) {
+          event.preventDefault();
+          microphone.lock();
+          return;
+        }
+        if (event.key !== " " && event.key !== "Enter") return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (microphone.locked) microphone.stop();
+        else microphone.start();
+      });
+      micHold.addEventListener("keyup", event => {
+        if (event.key === " " || event.key === "Enter") { event.preventDefault(); microphone.release(); }
+      });
+      micHold.addEventListener("blur", () => { if (!microphone.locked) microphone.stop(); });
+      window.addEventListener("blur", () => microphone.stop());
+      document.addEventListener("visibilitychange", () => { if (document.hidden) microphone.stop(); });
       function storageFailed() {
         init();
         report(t("temporary"), true);
@@ -2287,9 +2665,22 @@
         $("length").textContent = $("copy").value.length + " / 500";
       }
 
+      function isAllDay(item) {
+        return item.allDay ?? (item.from === "00:00" && item.to === "23:59");
+      }
+      function showTimeWindow(allDay) {
+        $("allDay").checked = allDay;
+        $("timeWindow").hidden = allDay;
+        $("from").disabled = $("to").disabled = allDay;
+        if (!allDay) {
+          if (!$("from").value) $("from").value = "00:00";
+          if (!$("to").value) $("to").value = "23:59";
+        }
+      }
       function loadEditor(item) {
         selection = item.id;
         fields.forEach((key) => ($(key).value = item[key]));
+        showTimeWindow(isAllDay(item));
         $("once").checked = item.once;
         $("file").value = "";
         if (workType === "create") cancelJob();
@@ -2332,6 +2723,10 @@
         fieldMode("audio");
         dirty = true;
       };
+      $("allDay").onchange = () => {
+        showTimeWindow($("allDay").checked);
+        dirty = true;
+      };
       $("dateBtn").onclick = () => {
         showDates($("dates").hidden);
         dirty = true;
@@ -2359,10 +2754,16 @@
           id: selection,
           mode,
           once: $("once").checked,
+          allDay: $("allDay").checked,
           enabled: existing?.enabled ?? true,
+          tone: existing?.tone ?? CampaignQueue.nextTone(entries),
           voice: preferredVoice,
         };
         fields.forEach((key) => (item[key] = $(key).value.trim()));
+        if (item.allDay) {
+          item.from ||= "00:00";
+          item.to ||= "23:59";
+        }
         if (mode === "audio") item.blob = fileBlob;
         if (mode === "ai") {
           item.aiVoice = $("aiVoice").value;
@@ -2472,13 +2873,43 @@
         outputs();
         $("config").showModal();
       };
+      $("resetAll").onclick = () => confirmAction(t("resetQuestion"), t("resetDetail"), resetAllData, true);
+      async function resetAllData() {
+        $("config").close();
+        document.body.inert = true;
+        closeMicrophone();
+        stopBroadcast();
+        disconnect();
+        stopSample();
+        cancelJob();
+        resetChannel?.postMessage("reset-begin");
+        try {
+          await AnonsStorage.reset(db, defaultSettings());
+          entries = [];
+          settings = defaultSettings();
+          narrationCache.clear();
+          generation = null;
+          packReady = false;
+          modelChecked = true;
+          modelMessage = "";
+          const urlLanguage = new URLSearchParams(location.search).get("lang");
+          language = languageButtons.includes(urlLanguage) ? urlLanguage : browserLanguage;
+          localize();
+          loadEditor(makeEntry());
+          report(t("resetDone"));
+        } catch (err) {
+          console.warn("Anons reset", err);
+          report(t("resetError"), true);
+        } finally {
+          resetChannel?.postMessage("reset-end");
+          document.body.inert = false;
+        }
+      }
       $("configForm").oninput = outputs;
       $("configForm").onsubmit = (event) => {
         event.preventDefault();
-        const old = settings.interval;
         settings.autoBalance = $("autoBalance").checked;
         for (const key of ["interval", "duck", "volume"]) settings[key] = Number($(key).value);
-        if (running && old !== settings.interval) nextAt = Date.now() + settings.interval * 60000;
         $("config").close();
         storeData();
         render();
@@ -2496,116 +2927,339 @@
         ].join("-");
         const t = now.toTimeString().slice(0, 5);
         if (!e.enabled || (e.dateFrom && day < e.dateFrom) || (e.dateTo && day > e.dateTo)) return false;
-        return e.from <= e.to ? t >= e.from && t <= e.to : t >= e.from || t <= e.to;
+        return isAllDay(e) || (e.from <= e.to ? t >= e.from && t <= e.to : t >= e.from || t <= e.to);
       }
-      function upcoming(now = new Date()) {
-        const start = entries.findIndex((e) => e.id === lastId) + 1;
-        return entries
-          .slice(start)
-          .concat(entries.slice(0, start))
-          .find((e) => eligible(e, now) && (settings.repeat || !played.has(e.id)));
+      function pauseCampaignQueue(now = Date.now()) {
+        if (!running || micPausedAt !== null) return;
+        micPausedAt = now;
+        if (busy && !busy.preview) {
+          interruptedCampaignId = busy.id;
+          if (busy.resumeFrom) { lastId = busy.resumeFrom.id; lastStartedAt = busy.resumeFrom.at; }
+        }
       }
-      function reorder(id, target) {
-        const source = entries.findIndex((e) => e.id === id);
-        if (source < 0 || target < 0 || target >= entries.length || target === source) return;
-        entries.splice(target, 0, entries.splice(source, 1)[0]);
+      function resumeCampaignQueue(now = Date.now()) {
+        if (micPausedAt === null) return;
+        // Freeze elapsed time, for both global and linked campaign intervals.
+        if (lastId) lastStartedAt += Math.max(0, now - micPausedAt);
+        micPausedAt = null;
+      }
+      function nextCampaign(now = Date.now()) {
+        const allowed = (e, at) => eligible(e, at) && (settings.repeat || !played.has(e.id)) &&
+          !(busy && !busy.preview && busy.id === e.id && (e.once || !settings.repeat));
+        // Explicitly retry the interrupted item, even if the previous cursor moved.
+        // Expired, deleted or disabled campaigns remain ineligible.
+        const interrupted = entries.find(e => e.id === interruptedCampaignId);
+        if (interrupted && allowed(interrupted, new Date(now)))
+          return { item: interrupted, due: now, seconds: 0, linked: false };
+        const shifted = lastStartedAt + (micPausedAt === null ? 0 : Math.max(0, now - micPausedAt));
+        return CampaignQueue.next(entries, settings.links, lastId, shifted, now, settings.interval * 60, allowed);
+      }
+      function reorder(id, target, individual = false) {
+        const result = individual
+          ? CampaignQueue.moveItem(entries, settings.links, id, target)
+          : { entries: CampaignQueue.move(entries, settings.links, id, target), links: settings.links };
+        if (result.entries === entries) return;
+        entries = result.entries;
+        settings.links = result.links;
         storeData();
         render();
       }
+      function gapText(seconds) {
+        if (!seconds) return t("immediate");
+        const m = Math.floor(seconds / 60), rest = seconds % 60;
+        return [m ? m + (language === "tr" ? " dk" : " min") : "", rest ? rest + (language === "tr" ? " sn" : " sec") : ""].filter(Boolean).join(" ");
+      }
+      let gapPair;
+      function updateGapMode() {
+        const custom = $("gapMode").value === "custom";
+        $("gapTime").hidden = !custom;
+        $("gapMinutes").disabled = $("gapSeconds").disabled = !custom;
+        $("gapMinutes").setCustomValidity("");
+      }
+      $("gapMode").onchange = updateGapMode;
+      $("gapMinutes").oninput = $("gapSeconds").oninput = () => $("gapMinutes").setCustomValidity("");
+      function editGap(from, to) {
+        gapPair = { from: from.id, to: to.id };
+        const link = CampaignQueue.edge(settings.links, from.id, to.id);
+        $("gapFrom").textContent = from.name;
+        $("gapTo").textContent = to.name;
+        $("gapMode").value = link?.seconds ? "custom" : "immediate";
+        $("gapMinutes").value = Math.floor((link?.seconds ?? 120) / 60);
+        $("gapSeconds").value = (link?.seconds ?? 120) % 60;
+        $("unlinkGap").hidden = !link;
+        updateGapMode();
+        $("gapDialog").showModal();
+      }
+      function saveGap(seconds) {
+        if (!gapPair) return;
+        settings.links = CampaignQueue.setLink(entries, settings.links, gapPair.from, gapPair.to, seconds);
+        $("gapDialog").close();
+        storeData();
+        render();
+      }
+      $("unlinkGap").onclick = () => saveGap(null);
+      $("gapForm").onsubmit = event => {
+        event.preventDefault();
+        const seconds = $("gapMode").value === "immediate" ? 0 : Number($("gapMinutes").value) * 60 + Number($("gapSeconds").value);
+        if (!Number.isInteger(seconds) || seconds < 0 || seconds > 86400) {
+          $("gapMinutes").setCustomValidity(t("gapInvalid"));
+          return $("gapMinutes").reportValidity();
+        }
+        saveGap(seconds);
+      };
+      function gapRow(from, to) {
+        const link = CampaignQueue.edge(settings.links, from.id, to.id);
+        const gap = document.createElement("div");
+        gap.className = "chain-gap" + (link ? " linked" : "");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = icon("link", 14);
+        const label = document.createElement("span");
+        label.textContent = link ? (link.seconds ? gapText(link.seconds) : t("immediateShort")) : t("linkGap");
+        button.append(label);
+        button.setAttribute("aria-label", t("linkCampaigns") + ": " + from.name + " → " + to.name + (link ? " · " + gapText(link.seconds) : ""));
+        button.title = button.getAttribute("aria-label");
+        button.onclick = () => editGap(from, to);
+        gap.append(button);
+        if (!link) {
+          const detail = document.createElement("span");
+          detail.className = "gap-default";
+          detail.textContent = t("globalGap") + " · " + gapText(settings.interval * 60);
+          gap.append(detail);
+        }
+        return gap;
+      }
+      let editedGroupId;
+      function editGroup(record) {
+        editedGroupId = record.id;
+        $("groupName").value = record.name;
+        $("groupNameDialog").showModal();
+        $("groupName").focus();
+      }
+      $("groupNameForm").onsubmit = event => {
+        event.preventDefault();
+        const record = settings.groups.find(g => g.id === editedGroupId);
+        if (record) {
+          record.name = $("groupName").value.trim();
+          storeData();
+        }
+        $("groupNameDialog").close();
+        render();
+      };
+      function detachMember(id) {
+        const result = CampaignQueue.detach(entries, settings.links, id);
+        if (result.entries === entries) return;
+        entries = result.entries;
+        settings.links = result.links;
+        storeData();
+        render();
+        report(t("detached"));
+      }
+      let dragged = null;
+      function dragHandle(handle, id, group = false) {
+        handle.draggable = true;
+        handle.ondragstart = e => {
+          dragged = { id, group };
+          e.dataTransfer.setData("text/plain", id);
+          e.dataTransfer.effectAllowed = "move";
+          e.stopPropagation();
+        };
+        handle.ondragend = () => {
+          dragged = null;
+          $("list").querySelectorAll(".dragover").forEach(el => el.classList.remove("dragover"));
+        };
+      }
+      function dropTarget(element, index) {
+        element.ondragover = e => {
+          if (!dragged) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          element.classList.add("dragover");
+        };
+        element.ondragleave = e => {
+          if (!element.contains(e.relatedTarget)) element.classList.remove("dragover");
+        };
+        element.ondrop = e => {
+          if (!dragged) return;
+          e.preventDefault();
+          const { id, group } = dragged;
+          dragged = null;
+          element.classList.remove("dragover");
+          reorder(id, index, !group);
+        };
+      }
+      function sortButtons(up, down) {
+        return '<div class="sort"><button type="button" title="' + t(up) + '" aria-label="' + t(up) + '">' + icon("up", 16) + '</button><button type="button" title="' + t(down) + '" aria-label="' + t(down) + '">' + icon("down", 16) + '</button></div>';
+      }
+      function campaignRow(item, index, group, grouped) {
+        const row = document.createElement("div");
+        row.className = "row" + (grouped ? " group-card" : "") + (selection === item.id ? " active" : "");
+        row.dataset.tone = item.tone;
+        row.dataset.campaign = item.id;
+        const hours = isAllDay(item) ? t("allDay") : item.from + " – " + item.to;
+        const playing = busy?.id === item.id;
+        const handle = '<span class="grip" title="' + t("memberDrag") + '">' + icon("grip") + '</span>';
+        const listenHTML = '<button class="listen">' + icon(playing ? "stop" : "play", 17) + '</button>';
+        const toggleHTML = '<button class="switch" role="switch" aria-checked="' + item.enabled + '"></button>';
+        const editHTML = `<button class="item"><strong></strong><span class="meta">${icon(item.mode === "text" ? "text" : "sound")}${item.mode === "ai" ? t("ai") + " · " + item.aiVoice : item.mode === "text" ? t("text") : t("recording")} · ${icon("clock")}${hours}${item.once ? " · " + t("oneTime") : ""}</span></button>`;
+        row.innerHTML = handle + listenHTML + editHTML + toggleHTML +
+          (grouped ? sortButtons("memberUp", "memberDown") : sortButtons("up", "down"));
+        const edit = row.querySelector(".item"), listen = row.querySelector(".listen"), toggle = row.querySelector(".switch");
+        edit.querySelector("strong").textContent = item.name;
+        edit.title = item.name;
+        listen.setAttribute("aria-label", t(playing ? "stop" : "preview") + " · " + item.name);
+        listen.onclick = () => (playing ? stopAudio() : preview(item));
+        edit.onclick = () => changeEditor(item);
+        toggle.setAttribute("aria-label", t("active") + " · " + item.name);
+        toggle.onclick = () => {
+          item.enabled = !item.enabled;
+          played.delete(item.id);
+          if (!item.enabled && busy?.id === item.id && !busy.preview) stopAudio();
+          storeData();
+          render();
+        };
+        const [up, down] = row.querySelectorAll(".sort button");
+        up.disabled = grouped ? index === group.start : index === 0;
+        down.disabled = grouped ? index === group.end : index === entries.length - 1;
+        up.setAttribute("aria-label", up.title + " · " + item.name);
+        down.setAttribute("aria-label", down.title + " · " + item.name);
+        up.onclick = () => reorder(item.id, index - 1, grouped);
+        down.onclick = () => reorder(item.id, index + 1, grouped);
+        if (grouped) {
+          const detach = document.createElement("button");
+          detach.type = "button";
+          detach.className = "icon detach-member";
+          detach.title = t("detachMember");
+          detach.setAttribute("aria-label", t("detachMember") + " · " + item.name);
+          detach.innerHTML = icon("exit", 17);
+          detach.onclick = () => detachMember(item.id);
+          row.append(detach);
+        }
+        dragHandle(row.querySelector(".grip"), item.id);
+        dropTarget(row, index);
+        return row;
+      }
+      function groupRow(group) {
+        const id = entries[group.start].id;
+        const record = settings.groups.find(g => g.members[0] === id);
+        const name = record.name || t("groupLabel");
+        const collapsed = record.collapsed;
+        const count = group.end - group.start + 1;
+        const box = document.createElement("div");
+        box.className = "campaign-group" + (collapsed ? " is-collapsed" : "");
+        box.dataset.groupTone = record.tone;
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", name);
+        const head = document.createElement("div");
+        head.className = "group-heading";
+        head.innerHTML = '<span class="grip" title="' + t("groupDrag") + '">' + icon("grip") + '</span><button type="button" class="group-label">' + icon(collapsed ? "right" : "down", 17) + '<span class="group-text"><strong></strong><small></small></span></button><button type="button" class="icon rename-group">' + icon("pencil", 17) + '</button>' + sortButtons("groupUp", "groupDown");
+        const toggle = head.querySelector(".group-label");
+        toggle.querySelector("strong").textContent = name;
+        toggle.querySelector("small").textContent = count + " " + (language === "en" && count === 1 ? "campaign" : t("groupCount"));
+        toggle.title = (collapsed ? t("expandGroup") : t("collapseGroup")) + " · " + name;
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+        toggle.setAttribute("aria-controls", "group-" + record.id);
+        toggle.onclick = () => {
+          record.collapsed = !record.collapsed;
+          storeData();
+          render();
+          // Preserve the focused disclosure control for keyboard users.
+          document.getElementById("group-toggle-" + record.id)?.focus();
+        };
+        toggle.id = "group-toggle-" + record.id;
+        const rename = head.querySelector(".rename-group");
+        rename.title = t("renameGroup");
+        rename.setAttribute("aria-label", t("renameGroup") + " · " + name);
+        rename.onclick = () => editGroup(record);
+        const [up, down] = head.querySelectorAll(".sort button");
+        up.disabled = group.start === 0;
+        down.disabled = group.end === entries.length - 1;
+        up.setAttribute("aria-label", t("groupUp") + " · " + name);
+        down.setAttribute("aria-label", t("groupDown") + " · " + name);
+        up.onclick = () => reorder(id, group.start - 1);
+        down.onclick = () => reorder(id, group.end + 1);
+        dragHandle(head.querySelector(".grip"), id, true);
+        dropTarget(head, group.start);
+        const track = document.createElement("div");
+        track.className = "group-track";
+        track.id = "group-" + record.id;
+        track.hidden = collapsed;
+        if (!collapsed) for (let i = group.start; i <= group.end; i++) {
+          if (i > group.start) track.append(gapRow(entries[i - 1], entries[i]));
+          track.append(campaignRow(entries[i], i, group, true));
+        }
+        box.append(head, track);
+        $("list").append(box);
+      }
       function render() {
+        syncGroups();
         $("total").textContent = entries.length;
         $("intervalButton").textContent = frequency();
         $("cycle").textContent = settings.repeat ? t("repeat") : t("single");
         $("list").replaceChildren();
         if (!entries.length) $("list").textContent = t("empty");
-        entries.forEach((item, index) => {
-          const row = document.createElement("div");
-          row.className = "row" + (selection === item.id ? " active" : "");
-          const fullDay = item.from === "00:00" && item.to === "23:59";
-          const hours = fullDay ? t("allDay") : item.from + " – " + item.to;
-          const playing = busy?.id === item.id;
-          row.innerHTML = `<span class="grip" draggable="true" title="${t("drag")}">${icon("grip")}</span>
-      <button class="listen">${icon(playing ? "stop" : "play", 17)}</button>
-      <button class="item"><strong></strong><span class="meta">${icon(item.mode === "text" ? "text" : "sound")}${item.mode === "ai" ? t("ai") + " · " + item.aiVoice : item.mode === "text" ? t("text") : t("recording")} · ${icon("clock")}${hours}${item.once ? " · " + t("oneTime") : ""}</span></button>
-      <button class="switch" role="switch" aria-checked="${item.enabled}"></button>
-      <div class="sort"><button title="${t("up")}" aria-label="${t("up")}">${icon("up", 16)}</button><button title="${t("down")}" aria-label="${t("down")}">${icon("down", 16)}</button></div>`;
-          row.querySelector("strong").textContent = item.name;
-          const [listen, edit, toggle, up, down] = row.querySelectorAll("button");
-          listen.setAttribute("aria-label", t(playing ? "stop" : "preview") + " · " + item.name);
-          listen.onclick = () => (playing ? stopAudio() : preview(item));
-          edit.onclick = () => changeEditor(item);
-          toggle.setAttribute("aria-label", t("active") + " · " + item.name);
-          toggle.onclick = () => {
-            item.enabled = !item.enabled;
-            played.delete(item.id);
-            if (!item.enabled && busy?.id === item.id && !busy.preview) stopAudio();
-            storeData();
-            render();
-          };
-          up.disabled = index === 0;
-          down.disabled = index === entries.length - 1;
-          up.onclick = () => reorder(item.id, index - 1);
-          down.onclick = () => reorder(item.id, index + 1);
-          row.ondragstart = (e) => e.dataTransfer.setData("text/plain", item.id);
-          row.ondragover = (e) => {
-            e.preventDefault();
-            row.classList.add("dragover");
-          };
-          row.ondragleave = () => row.classList.remove("dragover");
-          row.ondrop = (e) => {
-            e.preventDefault();
-            row.classList.remove("dragover");
-            reorder(e.dataTransfer.getData("text/plain"), index);
-          };
-          $("list").append(row);
-        });
+        for (let index = 0; index < entries.length;) {
+          const group = CampaignQueue.bounds(entries, settings.links, index);
+          if (group.start !== group.end) groupRow(group);
+          else $("list").append(campaignRow(entries[index], index, group, false));
+          index = group.end + 1;
+          if (index < entries.length) $("list").append(gapRow(entries[index - 1], entries[index]));
+        }
         updatePlayer();
       }
 
       function updatePlayer() {
-        const next = upcoming(new Date(running ? Math.max(Date.now(), nextAt) : Date.now()));
-        $("status").textContent = busy?.preparing ? t("preparingVoice") : busy?.preview ? t("previewing") : running ? t("live") : t("standby");
-        $("current").textContent = busy?.name || t("broadcast");
+        micConnection();
+        micCountdown();
+        const plan = nextCampaign();
+        const next = plan?.item;
+        $("status").textContent = microphone.live ? t(microphone.locked ? "micLocked" : "micLive") : busy?.preparing ? t("preparingVoice") : busy?.preview ? t("previewing") : running ? t("live") : t("standby");
+        $("current").textContent = microphone.live ? t("micPlaying") : busy?.name || t("broadcast");
         $("next").textContent = next?.name || t("none");
         $("lead").textContent = next ? t("next") : "";
-        document.querySelector(".player").classList.toggle("running", running || !!busy);
+        document.querySelector(".player").classList.toggle("running", running || !!busy || microphone.live);
         $("start").firstElementChild.innerHTML = icon(running ? "stop" : "play");
         $("startText").textContent = running ? t("end") : t("start");
         $("previewText").textContent = busy?.preview ? t("stop") : t("preview");
         $("preview").firstElementChild.innerHTML = icon(busy?.preview ? "stop" : "play");
         $("preview").disabled = !!busy && !busy.preview;
-        const left = Math.max(0, Math.ceil((nextAt - Date.now()) / 1000));
+        const left = Math.max(0, Math.ceil(((plan?.due ?? Date.now()) - Date.now()) / 1000));
         const counter = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
         $("countdown").textContent = running
           ? next
-            ? t("countdown") + " · " + counter
-            : t("waiting")
+            ? t(micPausedAt !== null ? "micQueuePaused" : "countdown") + " · " + counter
+            : t(micPausedAt !== null ? "micQueuePaused" : "waiting")
           : frequency();
       }
-      function musicLevel(value) {
-        if (!musicGain) return;
-        const gain = musicGain.gain;
-        gain.cancelScheduledValues(ctx.currentTime);
-        gain.setTargetAtTime(value, ctx.currentTime, value === 1 ? 0.26 : 0.12);
+      function musicLevel(value, immediate = false) {
+        musicOutput?.setLevel(value, immediate);
       }
       function disconnect() {
+        microphone.stop();
+        musicOutput?.stop();
+        musicOutput = null;
         stream?.getTracks().forEach((t) => t.stop());
         stream = null;
+        releaseCapture?.();
+        releaseCapture = null;
         musicMeter?.stop();
         musicMeter = null;
-        if ($("config").open) outputs();
-        musicGain?.disconnect();
-        musicGain = null;
         ctx?.close().catch(() => {});
         ctx = null;
+        if ($("config").open) outputs();
         $("linkText").textContent = t("connect");
         $("connect").classList.remove("on");
+        micConnection();
       }
-      $("connect").onclick = async () => {
-        if (stream) {
+      $("connect").onclick = () => {
+        if (musicOutput || stream) {
           disconnect();
           return report(t("disconnected"));
         }
+        return connectSharedMusic();
+      };
+      async function connectSharedMusic() {
+        if (stream || musicOutput || $("connect").disabled) return;
         if (
           !navigator.mediaDevices?.getDisplayMedia ||
           !navigator.mediaDevices.getSupportedConstraints().suppressLocalAudioPlayback
@@ -2614,17 +3268,17 @@
         }
         $("connect").disabled = true;
         try {
-          ctx = new AudioContext();
-          const resume = ctx.resume();
-          stream = await navigator.mediaDevices.getDisplayMedia({
-            video: true,
-            audio: { suppressLocalAudioPlayback: true },
-            selfBrowserSurface: "exclude",
-            systemAudio: "exclude",
-            surfaceSwitching: "exclude",
-            monitorTypeSurfaces: "exclude",
-          });
-          await resume;
+          releaseCapture = await MusicOutput.acquireCapture();
+          if (!releaseCapture) throw new Error(t("captureBusy"));
+          // Unlock the silent analysis context while the click is still active.
+          let resume = Promise.resolve(false);
+          try {
+            ctx = MusicOutput.measurementContext();
+            resume = ctx.resume().then(() => true, () => false);
+          } catch {
+            // Metering is optional. It must never interrupt music playback.
+          }
+          stream = await navigator.mediaDevices.getDisplayMedia(MusicOutput.captureOptions());
           const track = stream.getAudioTracks()[0];
           const video = stream.getVideoTracks()[0];
           if (
@@ -2634,15 +3288,6 @@
           ) {
             throw new Error(t("pickTab"));
           }
-          const src = ctx.createMediaStreamSource(new MediaStream([track]));
-          musicGain = ctx.createGain();
-          src.connect(musicGain).connect(ctx.destination);
-          musicMeter = Balance.watch(ctx, src);
-          if (busy && !busy.preparing) {
-            if (settings.autoBalance) busy.history = musicMeter.history;
-            musicLevel(1 - settings.duck / 100);
-          }
-          video.enabled = false;
           const connected = stream;
           for (const t of connected.getTracks())
             t.onended = () => {
@@ -2650,16 +3295,51 @@
               disconnect();
               report(t("shareEnded"), true);
             };
+          video.enabled = false;
+          const audioStream = new MediaStream([track]);
+          const output = MusicOutput.create(audioStream, (busy?.ducking || microphone.live) ? 1 - settings.duck / 100 : 1);
+          musicOutput = output;
+          output.audio.onerror = () => {
+            if (connected !== stream) return;
+            disconnect();
+            report(t("musicPlaybackError"), true);
+          };
+          // If playback is blocked, release capture instead of leaving the music tab muted.
+          let playbackTimeout;
+          try {
+            await Promise.race([
+              output.start(),
+              new Promise((_, reject) => { playbackTimeout = setTimeout(reject, 8000); }),
+            ]);
+          } catch {
+            throw new Error(t("musicPlaybackError"));
+          } finally {
+            clearTimeout(playbackTimeout);
+          }
+          if (connected !== stream) return;
+          musicLevel((busy?.ducking || microphone.live) ? 1 - settings.duck / 100 : 1);
           $("linkText").textContent = t("disconnect");
           $("connect").classList.add("on");
           report(t("connected"));
+          const measurement = ctx;
+          resume.then((resumed) => {
+            if (!resumed || connected !== stream || ctx !== measurement) return;
+            try {
+              // This branch has no connection to an audible destination.
+              const src = measurement.createMediaStreamSource(audioStream);
+              musicMeter = Balance.watch(measurement, src);
+              if ($("config").open) outputs();
+            } catch (error) {
+              console.warn("Anons level measurement unavailable", error);
+            }
+          });
         } catch (e) {
           disconnect();
           report(e.name === "NotAllowedError" ? t("denied") : e.message, true);
         } finally {
           $("connect").disabled = false;
         }
-      };
+      }
       function spokenText(text, code) {
         if (code === "en") return text.replace(/(\d+(?:\.\d+)?)%/g, "$1 percent");
         return text
@@ -2683,7 +3363,6 @@
         }
         task.cancelNarration?.();
         if (task.utterance) synth.cancel();
-        musicLevel(1);
         if (!task.preview && success) {
           played.add(task.id);
           const saved = entries.find((e) => e.id === task.id);
@@ -2697,6 +3376,12 @@
           if (!task.preview) stopBroadcast();
           report(message, true);
         }
+        const next = running && !task.preview && success && !message ? nextCampaign() : null;
+        if (!microphone.active && next?.linked && next.seconds === 0 && next.due <= Date.now()) {
+          startCampaign(next.item, !!task.ducking);
+          return;
+        }
+        if (!microphone.live) musicLevel(1);
         render();
       }
       function stopAudio() {
@@ -2705,9 +3390,9 @@
       function voiceVolume(voice) {
         return Balance.volume(settings.volume / 100, settings.autoBalance && musicMeter?.history, voice);
       }
-      async function play(item, isPreview) {
+      async function play(item, isPreview, keepDucked = false, resumeFrom = null) {
         stopSample();
-        const task = { id: item.id, preview: isPreview, name: item.name || t("previewing"), once: item.once };
+        const task = { id: item.id, preview: isPreview, name: item.name || t("previewing"), once: item.once, ducking: keepDucked, resumeFrom };
         busy = task;
         const fail = () => finish(task, false, t(task.utterance ? "ttsError" : "fileError"));
         let blob = item.blob;
@@ -2715,6 +3400,11 @@
           const clip = preparedClip(item);
           const voice = matchingVoice(synth?.getVoices() || [], item.speech, item.voice);
           if (clip || !voice || !window.SpeechSynthesisUtterance) {
+            // Restore music while a new local voice is generated; prepared clips can stay ducked.
+            if (!clip && task.ducking) {
+              musicLevel(1);
+              task.ducking = false;
+            }
             task.preparing = true;
             render();
             const error = clip ? "fileError" : "engineError";
@@ -2763,6 +3453,9 @@
         render();
         const begin = () => {
           if (task !== busy) return;
+          if (!task.preview) lastStartedAt = Date.now();
+          // Finish the fade even if a background tab has had its timers throttled.
+          musicLevel(1 - settings.duck / 100, true);
           const volume = Balance.volume(task.ceiling, task.history, task.voice);
           task.limit = setTimeout(fail, task.audio ? 600000 : 150000);
           if (task.audio) {
@@ -2777,8 +3470,10 @@
           if (task !== busy) return;
           clearTimeout(task.limit);
           task.voice = voice;
+          const alreadyDucked = task.ducking;
+          task.ducking = true;
           musicLevel(1 - settings.duck / 100);
-          if (musicGain) task.delay = setTimeout(begin, 450);
+          if (musicOutput && !alreadyDucked) task.delay = setTimeout(begin, 450);
           else begin();
         };
         if (task.audio && task.history) {
@@ -2791,6 +3486,7 @@
         } else ready(null);
       }
       function preview(item) {
+        if (microphone.active) return;
         if (busy && !busy.preview) return report(t("busy"));
         stopAudio();
         if (!validSource(item)) return;
@@ -2800,22 +3496,27 @@
       $("preview").onclick = () => (busy?.preview ? stopAudio() : preview(draft()));
       function stopBroadcast() {
         running = false;
+        micPausedAt = null;
+        interruptedCampaignId = "";
         played.clear();
         lastId = "";
+        lastStartedAt = 0;
         stopAudio();
         updatePlayer();
       }
+      function startCampaign(item, keepDucked = false) {
+        interruptedCampaignId = "";
+        const resumeFrom = { id: lastId, at: lastStartedAt };
+        lastId = item.id;
+        lastStartedAt = Date.now();
+        play(item, false, keepDucked, resumeFrom);
+      }
       function tick() {
         if ($("config").open) showBalanceStatus();
-        if (running && !busy && Date.now() >= nextAt) {
-          const item = upcoming();
-          if (item) {
-            lastId = item.id;
-            nextAt = Date.now() + settings.interval * 60000;
-            play(item, false);
-          } else if (!entries.some((e) => e.enabled && (settings.repeat || !played.has(e.id)))) {
-            stopBroadcast();
-          }
+        if (running && !busy && !microphone.active) {
+          const plan = nextCampaign();
+          if (plan && Date.now() >= plan.due) startCampaign(plan.item);
+          else if (!entries.some((e) => e.enabled && (settings.repeat || !played.has(e.id)))) stopBroadcast();
         }
         updatePlayer();
       }
@@ -2824,9 +3525,12 @@
         if (!entries.some((e) => e.enabled)) return report(t("enable"), true);
         const start = () => {
           stopAudio();
-          report(stream ? "" : t("solo"));
+          report(musicOutput || stream ? "" : t("solo"));
           running = true;
-          nextAt = Date.now();
+          interruptedCampaignId = "";
+          micPausedAt = microphone.live ? Date.now() : null;
+          lastId = "";
+          lastStartedAt = 0;
           tick();
         };
         if (dirty) confirmAction(t("startSaved"), t("unsaved"), start);
@@ -2834,6 +3538,7 @@
       };
       setInterval(tick, 1000);
       window.addEventListener("pagehide", () => {
+        closeMicrophone();
         stopBroadcast();
         disconnect();
       });
